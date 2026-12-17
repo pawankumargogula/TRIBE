@@ -3,73 +3,89 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#101813">
-<title>TRIBE — Find Your People. Live More.</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TRIBE | Find Your People</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--bg:#101813;--panel:#18231c;--lime:#c5f36b;--white:#f5f7f1;--muted:#a6b1a5}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--white);font-family:Arial,Helvetica,sans-serif}
-header{padding:22px 7%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ffffff18}
-.logo{font-size:30px;font-weight:900;letter-spacing:5px}
-.logo span{color:var(--lime)}
-nav a{color:var(--white);text-decoration:none;margin-left:22px;font-size:13px}
-.hero{padding:100px 7% 85px;max-width:1050px}
-.tag{color:var(--lime);letter-spacing:3px;font-size:11px;font-weight:bold}
-h1{font-size:clamp(48px,10vw,100px);line-height:.98;letter-spacing:-5px;margin:25px 0}
-h1 span{color:var(--lime)}
-.hero p{color:var(--muted);font-size:18px;line-height:1.7;max-width:550px}
-.btn{display:inline-block;margin-top:25px;padding:16px 25px;background:var(--lime);color:#101813;text-decoration:none;font-weight:bold;border-radius:4px}
-section{padding:65px 7%}
-.section-title{font-size:35px;margin:10px 0 30px}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
-.activity{background:var(--panel);padding:28px 22px;min-height:130px;border:1px solid #ffffff15;border-radius:7px}
-.activity strong{font-size:20px}
-.activity p{color:var(--muted);font-size:13px}
-.banner{background:#c5f36b;color:#101813;padding:65px 7%;margin-top:35px}
-.banner h2{font-size:clamp(35px,7vw,65px);margin:10px 0}
-.banner p{max-width:550px;line-height:1.6}
-.banner .btn{background:#101813;color:white}
-footer{padding:30px 7%;color:var(--muted);font-size:12px;display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
-@media(max-width:650px){nav a{margin-left:10px;font-size:11px}.grid{grid-template-columns:repeat(2,1fr)}.hero{padding-top:75px}h1{letter-spacing:-3px}}
+body{margin:0;background:#101914;color:#f5f5f0;font-family:Arial,sans-serif}
+header{padding:22px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #344438}
+.logo{font-size:27px;font-weight:900;color:#b7f34a;letter-spacing:3px}
+main{max-width:650px;margin:45px auto;padding:20px}
+h1{font-size:38px;line-height:1.1}
+p{color:#b8c5b9;line-height:1.6}
+input{width:100%;padding:15px;margin:8px 0;border:1px solid #405344;border-radius:9px;background:#1b2920;color:white;font-size:16px}
+button,.link{display:block;width:100%;padding:15px;margin:12px 0;border:0;border-radius:9px;background:#b7f34a;color:#101914;font-weight:bold;font-size:16px;text-align:center;text-decoration:none;cursor:pointer}
+.link{background:#26382b;color:#b7f34a}
+.panel{background:#19251d;border:1px solid #344438;border-radius:15px;padding:20px;margin-top:22px}
+.small{font-size:13px;color:#aab7ac}
+.hidden{display:none}
 </style>
 </head>
 <body>
 <header>
-<div class="logo">TRIBE<span>.</span></div>
-<nav><a href="#explore">Explore</a><a href="#about">About</a></nav>
+<div class="logo">TRIBE</div>
+<div class="small">LIVE MORE. TOGETHER.</div>
 </header>
+
 <main>
-<div class="hero">
-<div class="tag">THE WORLD IS YOUR PLAYGROUND</div>
-<h1>FIND YOUR<br>PEOPLE.<br><span>LIVE MORE.</span></h1>
-<p>Not just another adventure platform. A community for people who believe life begins outside their comfort zone.</p>
-<a class="btn" href="#explore">EXPLORE THE TRIBE ↗</a>
-</div>
-<section id="explore">
-<div class="tag">DISCOVER YOUR NEXT EXPERIENCE</div>
-<h2 class="section-title">Choose your adventure.</h2>
-<div class="grid">
-<div class="activity"><strong>🤿 Scuba Diving</strong><p>Explore beneath the surface.</p></div>
-<div class="activity"><strong>🪂 Skydiving</strong><p>Feel the freedom of flight.</p></div>
-<div class="activity"><strong>⛰️ Trekking</strong><p>Find your way to the summit.</p></div>
-<div class="activity"><strong>🚴 Cycling</strong><p>Go further, together.</p></div>
-<div class="activity"><strong>🏃 Running</strong><p>Move with your community.</p></div>
-<div class="activity"><strong>🏊 Swimming</strong><p>Make every stroke count.</p></div>
+<section id="welcome">
+<h1>FIND YOUR PEOPLE.<br>LIVE MORE.</h1>
+<p>Your adventure community. Discover people, connect and explore new experiences.</p>
+<div class="panel">
+<h2>Member Login</h2>
+<input id="email" type="email" placeholder="Email address">
+<input id="password" type="password" placeholder="Password">
+<button onclick="login()">LOGIN</button>
+<p id="message"></p>
+<a class="link" href="join.html">CREATE A TRIBE ACCOUNT</a>
 </div>
 </section>
-<section id="about">
-<div class="tag">MORE THAN AN ACTIVITY</div>
-<h2 class="section-title">Adventure brings us together.</h2>
-<p style="color:var(--muted);max-width:650px;line-height:1.8">Meet people who share your passion. Discover experiences. Build friendships. From Bengaluru to everywhere, TRIBE is where your next story begins.</p>
-</section>
-<div class="banner">
-<div class="tag">YOUR PEOPLE ARE OUT THERE</div>
-<h2>DON'T JUST<br>WATCH LIFE. LIVE IT.</h2>
-<p>Find your community. Discover your next adventure. Be part of something bigger.</p>
-<a class="btn" href="mailto:hello@tribe.example?subject=Join%20TRIBE">JOIN THE MOVEMENT ↗</a>
+
+<section id="dashboard" class="hidden">
+<h1>WELCOME TO TRIBE.</h1>
+<p id="memberEmail"></p>
+<div class="panel">
+<a class="link" href="profile.html">MY PROFILE</a>
+<a class="link" href="members.html">DISCOVER MEMBERS</a>
+<a class="link" href="connections.html">MY CONNECTIONS</a>
+<a class="link" href="join.html">INVITE A MEMBER</a>
 </div>
+<button onclick="logout()">LOG OUT</button>
+</section>
 </main>
-<footer><strong>TRIBE.</strong><span>FIND YOUR PEOPLE. LIVE MORE.</span><span>© 2026 TRIBE</span></footer>
+
+<script>
+const client = supabase.createClient(
+"https://bndnflgywjptvatodjbo.supabase.co",
+"sb_publishable_v4SxMAnRYITuImgcj2ToOQ_pcvd0i6b"
+);
+
+async function showPage(){
+ const {data:{session}} = await client.auth.getSession();
+ document.getElementById("welcome").classList.toggle("hidden",!!session);
+ document.getElementById("dashboard").classList.toggle("hidden",!session);
+ if(session) document.getElementById("memberEmail").textContent=session.user.email;
+}
+
+async function login(){
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ const message=document.getElementById("message");
+ message.textContent="Signing in...";
+ const {error}=await client.auth.signInWithPassword({email,password});
+ if(error){message.textContent=error.message;return;}
+ showPage();
+}
+
+async function logout(){
+ const {error}=await client.auth.signOut();
+ if(error){alert(error.message);return;}
+ showPage();
+}
+
+client.auth.onAuthStateChange(()=>showPage());
+showPage();
+</script>
 </body>
 </html>
