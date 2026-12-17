@@ -65,6 +65,18 @@ nav a.current{color:#D7FF42}
 
 <section>
 <h2>📊 Live community scorecards</h2>
+  <div id="scorerSection">
+  <h3>Official Scorer Management</h3>
+  <p>Match organisers can appoint an official scorer to manage live score updates.</p>
+  <label>Select Match</label>
+  <select id="scorerMatch">
+    <option value="">Choose a match</option>
+  </select>
+  <label>Official Scorer User ID</label>
+  <input id="scorerId" placeholder="Enter member's user ID">
+  <button type="button" onclick="appointScorer()">APPOINT SCORER</button>
+  <p id="scorerMessage" class="notice"></p>
+  </div>
 <div class="card">
 <h3>Follow local cricket scores</h3>
 <p>Watch authorised scorers update runs, wickets, overs, batting and bowling statistics.</p>
