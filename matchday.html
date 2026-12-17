@@ -132,10 +132,50 @@ nav a.current{color:#D7FF42}
 <a href="members.html">COMMUNITY</a>
 <a href="profile.html">PROFILE</a>
 </nav>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-document.getElementById("matchForm").addEventListener("submit",function(e){
-e.preventDefault();
-document.getElementById("message").textContent="Match form is ready. Database connection is the next step. No match has been saved yet.";
+const SUPABASE_URL = "https://bndnflgywjptvatodjbo.supabase.co";
+const SUPABASE_KEY = "sb_publishable_v4SxMAnRYITuImgcj2ToOQ_pcvd0i6b";
+
+const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+document.getElementById("matchForm").addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const message = document.getElementById("message");
+  const button = this.querySelector('button[type="submit"]');
+  button.disabled = true;
+  message.textContent = "Creating match...";
+
+  try {
+    const { data: { session }, error: sessionError } = await client.auth.getSession();
+    if (sessionError) throw sessionError;
+    if (!session) {
+      message.textContent = "Please log in first.";
+      return;
+    }
+
+    const { error } = await client.from("cricket_matches").insert({
+      organiser_id: session.user.id,
+      match_name: document.getElementById("matchName").value.trim(),
+      team1: document.getElementById("team1").value.trim(),
+      team2: document.getElementById("team2").value.trim(),
+      ground: document.getElementById("ground").value.trim(),
+      format: document.getElementById("format").value,
+      match_date: document.getElementById("date").value,
+      visibility: document.getElementById("visibility").value
+    });
+
+    if (error) throw error;
+
+    message.textContent = "Success! Your match has been saved.";
+    this.reset();
+  } catch (error) {
+    message.textContent = "Error: " + error.message;
+  } finally {
+    button.disabled = false;
+  }
 });
 </script>
 </body>
