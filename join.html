@@ -57,9 +57,52 @@ a{color:#c5f36b}
 <p class="note">Already exploring? <a href="index.html">Back to home</a></p>
 </div>
 <script>
-document.getElementById("joinForm").addEventListener("submit",function(e){
-e.preventDefault();
-document.getElementById("message").textContent="Thank you for your interest in TRIBE! Registration storage will be connected in the next step.";
+const SUPABASE_URL = "https://bndnflgywjptvatodjbo.supabase.co";
+const SUPABASE_KEY = "sb_publishable_v4SxMAnRYITuImgcj2ToOQ_pcvd0i6b";
+
+document.getElementById("joinForm").addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const form = e.target;
+  const button = form.querySelector("button");
+  const message = document.getElementById("message");
+  const data = new FormData(form);
+
+  button.disabled = true;
+  button.textContent = "JOINING...";
+  message.textContent = "Submitting your registration...";
+
+  try {
+    const response = await fetch(`${SUPABASE_URL}/rest/v1/members`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": SUPABASE_KEY,
+        "Authorization": `Bearer ${SUPABASE_KEY}`,
+        "Prefer": "return=minimal"
+      },
+      body: JSON.stringify({
+        Full_Name: data.get("name"),
+        Email: data.get("email"),
+        Phone: data.get("phone"),
+        City: data.get("city"),
+        Interest: data.get("interest")
+      })
+    });
+
+    if (!response.ok) {
+      throw new Error(await response.text());
+    }
+
+    message.textContent = "Welcome to TRIBE! Your registration was successful.";
+    form.reset();
+  } catch (error) {
+    console.error(error);
+    message.textContent = "Registration failed. Please try again.";
+  } finally {
+    button.disabled = false;
+    button.textContent = "JOIN TRIBE ↗";
+  }
 });
 </script>
 </body>
