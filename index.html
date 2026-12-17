@@ -4,96 +4,72 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101813">
 <title>TRIBE — Find Your People. Live More.</title>
-<meta name="description" content="Discover adventures, meet your people and experience more with TRIBE.">
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Arial,sans-serif;background:#101714;color:#fff}
-nav{height:75px;padding:0 7%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #303a34}
-.logo{font-size:30px;font-weight:900;letter-spacing:4px}
-nav a{color:#fff;text-decoration:none;margin-left:24px;font-size:14px}
-.hero{padding:95px 8% 85px;min-height:540px;background:linear-gradient(90deg,#101714 5%,rgba(16,23,20,.86) 55%,rgba(16,23,20,.25)),url('https://images.unsplash.com/photo-1530789253388-582c481c54b0?w=1600') center/cover}
-.tag{color:#b6e36b;font-size:12px;letter-spacing:3px;font-weight:bold}
-h1{font-size:clamp(48px,8vw,88px);line-height:1.02;margin:25px 0;max-width:750px}
-.hero p{font-size:18px;color:#d0d8d1;line-height:1.7;max-width:520px}
-.btn{display:inline-block;background:#c5ed73;color:#142014;padding:16px 28px;border-radius:4px;text-decoration:none;font-weight:bold;margin-top:30px}
-section{padding:70px 8%}
-.section-tag{color:#b6e36b;letter-spacing:3px;font-size:12px}
-h2{font-size:38px;margin:15px 0 30px}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-.activity{min-height:220px;border-radius:8px;padding:22px;display:flex;flex-direction:column;justify-content:flex-end;background-position:center;background-size:cover;position:relative;overflow:hidden}
-.activity:before{content:"";position:absolute;inset:0;background:linear-gradient(transparent,rgba(0,0,0,.8))}
-.activity h3,.activity p{position:relative}
-.activity h3{font-size:23px;margin-bottom:7px}
-.activity p{color:#ddd;font-size:13px}
-.about{background:#1a241e}
-.about p{max-width:650px;color:#cbd3cc;line-height:1.8;font-size:17px}
-.join{text-align:center;background:#c5ed73;color:#142014}
-.join p{margin:15px auto;max-width:500px;line-height:1.6}
-.join .btn{background:#142014;color:white}
-footer{padding:30px 8%;display:flex;justify-content:space-between;color:#aab5ac;font-size:13px}
-@media(max-width:700px){
-nav{padding:0 5%}nav a{margin-left:10px;font-size:12px}
-nav .links a:nth-child(2){display:none}
-.hero{padding:85px 6%;min-height:500px}
-section{padding:55px 6%}
-.grid{grid-template-columns:1fr 1fr}
-.activity{min-height:180px}
-h2{font-size:30px}
-footer{gap:15px;flex-wrap:wrap}
-}
-@media(max-width:420px){.grid{grid-template-columns:1fr}}
+:root{--bg:#101813;--panel:#18231c;--lime:#c5f36b;--white:#f5f7f1;--muted:#a6b1a5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--white);font-family:Arial,Helvetica,sans-serif}
+header{padding:22px 7%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ffffff18}
+.logo{font-size:30px;font-weight:900;letter-spacing:5px}
+.logo span{color:var(--lime)}
+nav a{color:var(--white);text-decoration:none;margin-left:22px;font-size:13px}
+.hero{padding:100px 7% 85px;max-width:1050px}
+.tag{color:var(--lime);letter-spacing:3px;font-size:11px;font-weight:bold}
+h1{font-size:clamp(48px,10vw,100px);line-height:.98;letter-spacing:-5px;margin:25px 0}
+h1 span{color:var(--lime)}
+.hero p{color:var(--muted);font-size:18px;line-height:1.7;max-width:550px}
+.btn{display:inline-block;margin-top:25px;padding:16px 25px;background:var(--lime);color:#101813;text-decoration:none;font-weight:bold;border-radius:4px}
+section{padding:65px 7%}
+.section-title{font-size:35px;margin:10px 0 30px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.activity{background:var(--panel);padding:28px 22px;min-height:130px;border:1px solid #ffffff15;border-radius:7px}
+.activity strong{font-size:20px}
+.activity p{color:var(--muted);font-size:13px}
+.banner{background:#c5f36b;color:#101813;padding:65px 7%;margin-top:35px}
+.banner h2{font-size:clamp(35px,7vw,65px);margin:10px 0}
+.banner p{max-width:550px;line-height:1.6}
+.banner .btn{background:#101813;color:white}
+footer{padding:30px 7%;color:var(--muted);font-size:12px;display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
+@media(max-width:650px){nav a{margin-left:10px;font-size:11px}.grid{grid-template-columns:repeat(2,1fr)}.hero{padding-top:75px}h1{letter-spacing:-3px}}
 </style>
 </head>
 <body>
-
-<nav>
-<div class="logo">TRIBE.</div>
-<div class="links">
-<a href="#adventures">Explore</a>
-<a href="#about">About</a>
-<a href="#join">Join us</a>
-</div>
-</nav>
-
-<header class="hero">
-<div class="tag">MORE THAN AN ADVENTURE</div>
-<h1>FIND YOUR<br>PEOPLE.<br>LIVE MORE.</h1>
-<p>Discover experiences, meet like-minded people and turn ordinary days into extraordinary adventures.</p>
-<a class="btn" href="#adventures">EXPLORE TRIBE →</a>
+<header>
+<div class="logo">TRIBE<span>.</span></div>
+<nav><a href="#explore">Explore</a><a href="#about">About</a></nav>
 </header>
-
-<section id="adventures">
-<div class="section-tag">DISCOVER YOUR NEXT EXPERIENCE</div>
-<h2>Choose your adventure.</h2>
+<main>
+<div class="hero">
+<div class="tag">THE WORLD IS YOUR PLAYGROUND</div>
+<h1>FIND YOUR<br>PEOPLE.<br><span>LIVE MORE.</span></h1>
+<p>Not just another adventure platform. A community for people who believe life begins outside their comfort zone.</p>
+<a class="btn" href="#explore">EXPLORE THE TRIBE ↗</a>
+</div>
+<section id="explore">
+<div class="tag">DISCOVER YOUR NEXT EXPERIENCE</div>
+<h2 class="section-title">Choose your adventure.</h2>
 <div class="grid">
-<div class="activity" style="background-image:url('https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=700')"><h3>Scuba Diving</h3><p>Explore beneath the surface.</p></div>
-<div class="activity" style="background-image:url('https://images.unsplash.com/photo-1522163182402-834f871fd851?w=700')"><h3>Skydiving</h3><p>Experience the ultimate freedom.</p></div>
-<div class="activity" style="background-image:url('https://images.unsplash.com/photo-1551632811-561732d1e306?w=700')"><h3>Trekking</h3><p>Find your way outdoors.</p></div>
-<div class="activity" style="background-image:url('https://images.unsplash.com/photo-1517649763962-0c623066013b?w=700')"><h3>Cycling</h3><p>Go further together.</p></div>
-<div class="activity" style="background-image:url('https://images.unsplash.com/photo-1552674605-db6ffd4facb5?w=700')"><h3>Running</h3><p>Move with your community.</p></div>
-<div class="activity" style="background-image:url('https://images.unsplash.com/photo-1530549387789-4c1017266635?w=700')"><h3>Swimming</h3><p>Make every moment count.</p></div>
+<div class="activity"><strong>🤿 Scuba Diving</strong><p>Explore beneath the surface.</p></div>
+<div class="activity"><strong>🪂 Skydiving</strong><p>Feel the freedom of flight.</p></div>
+<div class="activity"><strong>⛰️ Trekking</strong><p>Find your way to the summit.</p></div>
+<div class="activity"><strong>🚴 Cycling</strong><p>Go further, together.</p></div>
+<div class="activity"><strong>🏃 Running</strong><p>Move with your community.</p></div>
+<div class="activity"><strong>🏊 Swimming</strong><p>Make every stroke count.</p></div>
 </div>
 </section>
-
-<section class="about" id="about">
-<div class="section-tag">THE TRIBE MOVEMENT</div>
-<h2>Adventure brings us together.</h2>
-<p>TRIBE is a community built around experiences. Discover activities, connect with people who share your interests, find local communities and create stories worth remembering.</p>
+<section id="about">
+<div class="tag">MORE THAN AN ACTIVITY</div>
+<h2 class="section-title">Adventure brings us together.</h2>
+<p style="color:var(--muted);max-width:650px;line-height:1.8">Meet people who share your passion. Discover experiences. Build friendships. From Bengaluru to everywhere, TRIBE is where your next story begins.</p>
 </section>
-
-<section class="join" id="join">
-<div class="section-tag">YOUR NEXT CHAPTER STARTS HERE</div>
-<h2>Don't just watch life.<br>Experience it.</h2>
-<p>Be part of a community that believes life is better when experienced together.</p>
-<a class="btn" href="mailto:hello@tribe.example?subject=Join%20TRIBE">JOIN THE MOVEMENT →</a>
-</section>
-
-<footer>
-<strong>TRIBE.</strong>
-<span>Discover. Connect. Experience.</span>
-<span>© 2026 TRIBE</span>
-</footer>
-
+<div class="banner">
+<div class="tag">YOUR PEOPLE ARE OUT THERE</div>
+<h2>DON'T JUST<br>WATCH LIFE. LIVE IT.</h2>
+<p>Find your community. Discover your next adventure. Be part of something bigger.</p>
+<a class="btn" href="mailto:hello@tribe.example?subject=Join%20TRIBE">JOIN THE MOVEMENT ↗</a>
+</div>
+</main>
+<footer><strong>TRIBE.</strong><span>FIND YOUR PEOPLE. LIVE MORE.</span><span>© 2026 TRIBE</span></footer>
 </body>
 </html>
