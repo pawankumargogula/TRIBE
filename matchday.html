@@ -72,8 +72,13 @@ nav a.current{color:#D7FF42}
   <select id="scorerMatch">
     <option value="">Choose a match</option>
   </select>
-  <label>Official Scorer User ID</label>
-  <input id="scorerId" placeholder="Enter member's user ID">
+  <label>Search TRIBE member</label>
+<input id="scorerSearch" placeholder="Enter member name">
+<button type="button" onclick="searchScorerMembers()">SEARCH MEMBERS</button>
+
+<select id="scorerMember">
+  <option value="">Select a member</option>
+</select>
   <button type="button" onclick="appointScorer()">APPOINT SCORER</button>
   <p id="scorerMessage" class="notice"></p>
   </div>
