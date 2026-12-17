@@ -178,6 +178,47 @@ document.getElementById("matchForm").addEventListener("submit", async function(e
     button.disabled = false;
   }
 });
+  
+async function loadMatches() {
+  const list = document.getElementById("matchList");
+  list.innerHTML = "<p>Loading matches...</p>";
+
+  const { data, error } = await client
+    .from("cricket_matches")
+    .select("*")
+    .order("match_date", { ascending: true });
+
+  if (error) {
+    list.innerHTML = "<p>Unable to load matches. Please log in.</p>";
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    list.innerHTML = "<p>No matches yet. Be the first to create one!</p>";
+    return;
+  }
+
+  list.innerHTML = data.map(match => `
+    <div class="card">
+      <div class="label">${match.status.toUpperCase()}</div>
+      <h3>${escapeText(match.match_name)}</h3>
+      <p>${escapeText(match.team1)} vs ${escapeText(match.team2)}</p>
+      <p>📍 ${escapeText(match.ground)}</p>
+      <p>📅 ${escapeText(match.match_date)} · ${escapeText(match.format)}</p>
+      <p>${match.visibility === "private" ? "🔒 Private match" : "🌍 Public match"}</p>
+    </div>
+  `).join("");
+}
+
+function escapeText(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;",
+    '"': "&quot;", "'": "&#39;"
+  })[char]);
+}
+
+loadMatches();
+  
 </script>
 </body>
 </html>
