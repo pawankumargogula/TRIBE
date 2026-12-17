@@ -1,0 +1,154 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TRIBE | Connections</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:22px;background:#101712;color:#f4f7f2;font-family:Arial}
+main{max-width:750px;margin:auto}
+h1{color:#c5f36b;letter-spacing:4px}
+h2{color:#c5f36b;margin-top:30px}
+.sub{color:#aebcaf}
+.card{background:#19251d;border:1px solid #405345;border-radius:13px;padding:17px;margin:12px 0}
+.card h3{margin:0 0 8px}
+.card p{color:#b8c4b8}
+button{border:0;border-radius:7px;padding:11px 15px;margin:5px 5px 0 0;font-weight:bold}
+.accept{background:#c5f36b;color:#101712}
+.reject{background:#633b3b;color:white}
+#status{color:#c5f36b;margin:20px 0}
+</style>
+</head>
+<body>
+<main>
+<h1>TRIBE</h1>
+<p class="sub">YOUR ADVENTURE NETWORK</p>
+<div id="status">Loading...</div>
+
+<h2>Incoming Requests</h2>
+<div id="incoming"></div>
+
+<h2>Sent Requests</h2>
+<div id="sent"></div>
+
+<h2>Your Connections</h2>
+<div id="accepted"></div>
+</main>
+
+<script>
+const client=window.supabase.createClient(
+"https://bndnflgywjptvatodjbo.supabase.co",
+"sb_publishable_v4SxMAnRYITuImgcj2ToOQ_pcvd0i6b"
+);
+
+const status=document.getElementById("status");
+const incoming=document.getElementById("incoming");
+const sent=document.getElementById("sent");
+const accepted=document.getElementById("accepted");
+
+let userId=null;
+
+function makeCard(profile,requestId,type){
+const card=document.createElement("div");
+card.className="card";
+
+const name=document.createElement("h3");
+name.textContent=profile?.full_name||"TRIBE Member";
+card.appendChild(name);
+
+const city=document.createElement("p");
+city.textContent="📍 "+(profile?.city||"City not added");
+card.appendChild(city);
+
+if(type==="incoming"){
+const yes=document.createElement("button");
+yes.className="accept";
+yes.textContent="ACCEPT";
+yes.onclick=()=>respond(requestId,"accepted");
+card.appendChild(yes);
+
+const no=document.createElement("button");
+no.className="reject";
+no.textContent="REJECT";
+no.onclick=()=>respond(requestId,"rejected");
+card.appendChild(no);
+}else{
+const label=document.createElement("p");
+label.textContent=type==="sent"?"Request pending":"Connected";
+card.appendChild(label);
+}
+return card;
+}
+
+async function respond(id,value){
+status.textContent="Updating request...";
+const {error}=await client.from("connections")
+.update({status:value}).eq("id",id);
+if(error){status.textContent=error.message;return;}
+await loadRequests();
+}
+
+async function loadRequests(){
+const {data:{session},error:authError}=await client.auth.getSession();
+if(authError||!session){
+status.textContent="Please sign in first.";
+return;
+}
+
+userId=session.user.id;
+status.textContent="Loading your connections...";
+
+const {data:requests,error}=await client.from("connections")
+.select("*")
+.or(`sender_id.eq.${userId},receiver_id.eq.${userId}`)
+.order("created_at",{ascending:false});
+
+if(error){status.textContent=error.message;return;}
+
+const ids=[...new Set((requests||[]).map(r=>
+r.sender_id===userId?r.receiver_id:r.sender_id
+))];
+
+let profiles={};
+if(ids.length){
+const {data:people,error:peopleError}=await client.from("profiles")
+.select("id,full_name,city")
+.in("id",ids);
+if(peopleError){status.textContent=peopleError.message;return;}
+(people||[]).forEach(p=>profiles[p.id]=p);
+}
+
+incoming.innerHTML="";
+sent.innerHTML="";
+accepted.innerHTML="";
+
+let counts={incoming:0,sent:0,accepted:0};
+
+(requests||[]).forEach(r=>{
+if(r.status==="pending"&&r.receiver_id===userId){
+incoming.appendChild(makeCard(profiles[r.sender_id],r.id,"incoming"));
+counts.incoming++;
+}else if(r.status==="pending"&&r.sender_id===userId){
+sent.appendChild(makeCard(profiles[r.receiver_id],r.id,"sent"));
+counts.sent++;
+}else if(r.status==="accepted"){
+const otherId=r.sender_id===userId?r.receiver_id:r.sender_id;
+accepted.appendChild(makeCard(profiles[otherId],r.id,"accepted"));
+counts.accepted++;
+}
+});
+
+if(!counts.incoming)incoming.textContent="No incoming requests yet.";
+if(!counts.sent)sent.textContent="No pending sent requests.";
+if(!counts.accepted)accepted.textContent="No connections yet.";
+
+status.textContent="Your TRIBE network is up to date.";
+}
+
+loadRequests();
+</script>
+</body>
+</html>
