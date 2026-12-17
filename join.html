@@ -3,44 +3,44 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Join TRIBE</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TRIBE | Join the Community</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101813;color:#f5f7f1;font-family:Arial,sans-serif;padding:25px 16px}
-.container{max-width:520px;margin:35px auto;background:#18231c;padding:28px;border-radius:12px;border:1px solid #ffffff20}
-.logo{font-size:28px;font-weight:900;letter-spacing:5px}
-.logo span{color:#c5f36b}
-h1{font-size:34px;margin-bottom:8px}
-p{color:#a6b1a5;line-height:1.6}
-label{display:block;margin:20px 0 8px;font-size:13px}
-input,select{width:100%;padding:14px;background:#101813;color:white;border:1px solid #465447;border-radius:5px;font-size:15px}
-button{width:100%;margin-top:25px;padding:16px;background:#c5f36b;border:0;border-radius:5px;font-weight:bold;font-size:15px}
+body{margin:0;padding:22px;background:#101712;color:#f4f7f2;font-family:Arial,sans-serif}
+main{max-width:500px;margin:25px auto;background:#19251d;padding:25px;border-radius:16px}
+h1{color:#c5f36b;letter-spacing:4px}
+p{color:#b8c4b8}
+label{display:block;margin:15px 0 7px}
+input,select{width:100%;padding:13px;border-radius:8px;border:1px solid #405345;background:#101712;color:white;font-size:15px}
+button{width:100%;padding:15px;margin-top:22px;border:0;border-radius:8px;background:#c5f36b;color:#101712;font-weight:bold;font-size:15px}
+#status{margin-top:18px;line-height:1.6;overflow-wrap:anywhere}
 a{color:#c5f36b}
-.note{font-size:12px}
 </style>
 </head>
 <body>
-<div class="container">
-<div class="logo">TRIBE<span>.</span></div>
-<h1>Join the movement.</h1>
-<p>Meet your people. Discover adventures. Create stories worth sharing.</p>
+<main>
+<h1>TRIBE</h1>
+<p>FIND YOUR PEOPLE. LIVE MORE.</p>
+<h2>Join the Movement</h2>
+<p>Create your TRIBE member account.</p>
 
 <form id="joinForm">
-<label>Full name</label>
-<input name="name" type="text" placeholder="Your full name" required>
+<label>Full Name</label>
+<input id="name" required maxlength="100">
 
-<label>Email address</label>
-<input name="email" type="email" placeholder="you@example.com" required>
+<label>Email Address</label>
+<input id="email" type="email" required>
 
-<label>Mobile number</label>
-<input name="phone" type="tel" placeholder="Your mobile number" required>
+<label>Phone Number</label>
+<input id="phone" type="tel" required>
 
-<label>Your city</label>
-<input name="city" type="text" placeholder="e.g. Bengaluru" required>
+<label>City</label>
+<input id="city" required maxlength="100">
 
-<label>Favourite adventure</label>
-<select name="interest" required>
+<label>Adventure Interest</label>
+<select id="interest" required>
 <option value="">Choose an activity</option>
 <option>Scuba Diving</option>
 <option>Skydiving</option>
@@ -48,61 +48,91 @@ a{color:#c5f36b}
 <option>Cycling</option>
 <option>Running</option>
 <option>Swimming</option>
-<option>Multiple activities</option>
+<option>Multiple Adventures</option>
 </select>
 
-<button type="submit">JOIN TRIBE ↗</button>
+<label>Create Password</label>
+<input id="password" type="password" minlength="8" required>
+<p>Use at least 8 characters.</p>
+
+<button id="submitButton" type="submit">CREATE TRIBE ACCOUNT</button>
 </form>
-<p id="message" class="note"></p>
-<p class="note">Already exploring? <a href="index.html">Back to home</a></p>
-</div>
+
+<div id="status"></div>
+<p><a href="login.html">Already a member? Sign in</a></p>
+</main>
+
 <script>
-const SUPABASE_URL = "https://bndnflgywjptvatodjbo.supabase.co";
-const SUPABASE_KEY = "sb_publishable_v4SxMAnRYITuImgcj2ToOQ_pcvd0i6b";
+const SUPABASE_URL="https://bndnflgywjptvatodjbo.supabase.co";
+const SUPABASE_KEY="sb_publishable_v4SxMAnRYITuImgcj2ToOQ_pcvd0i6b";
 
-document.getElementById("joinForm").addEventListener("submit", async function(e) {
-  e.preventDefault();
+const client=window.supabase.createClient(
+SUPABASE_URL,SUPABASE_KEY
+);
 
-  const form = e.target;
-  const button = form.querySelector("button");
-  const message = document.getElementById("message");
-  const data = new FormData(form);
+const form=document.getElementById("joinForm");
+const status=document.getElementById("status");
+const button=document.getElementById("submitButton");
 
-  button.disabled = true;
-  button.textContent = "JOINING...";
-  message.textContent = "Submitting your registration...";
+form.addEventListener("submit",async function(event){
+event.preventDefault();
 
-  try {
-    const response = await fetch(`${SUPABASE_URL}/rest/v1/members`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "apikey": SUPABASE_KEY,
-        "Authorization": `Bearer ${SUPABASE_KEY}`,
-        "Prefer": "return=minimal"
-      },
-      body: JSON.stringify({
-        Full_Name: data.get("name"),
-        Email: data.get("email"),
-        Phone: data.get("phone"),
-        City: data.get("city"),
-        Interest: data.get("interest")
-      })
-    });
+button.disabled=true;
+button.textContent="CREATING ACCOUNT...";
+status.textContent="Please wait...";
 
-    if (!response.ok) {
-      throw new Error(await response.text());
-    }
+const name=document.getElementById("name").value.trim();
+const email=document.getElementById("email").value.trim();
+const phone=document.getElementById("phone").value.trim();
+const city=document.getElementById("city").value.trim();
+const interest=document.getElementById("interest").value;
+const password=document.getElementById("password").value;
 
-    message.textContent = "Welcome to TRIBE! Your registration was successful.";
-    form.reset();
-  } catch (error) {
-    console.error(error);
-    message.textContent = "Registration failed. Please try again.";
-  } finally {
-    button.disabled = false;
-    button.textContent = "JOIN TRIBE ↗";
-  }
+try {
+const {data,error}=await client.auth.signUp({
+email:email,
+password:password,
+options:{
+data:{
+full_name:name,
+city:city,
+phone:phone,
+interest:interest
+}
+}
+});
+
+if(error) throw error;
+
+if(!data.user){
+throw new Error("Account creation could not be confirmed. Please try again.");
+}
+
+const {error:memberError}=await client
+.from("members")
+.insert({
+"Full_Name":name,
+"Email":email,
+"Phone":phone,
+"City":city,
+"Interest":interest
+});
+
+if(memberError){
+console.error("Member details storage error:",memberError.message);
+}
+
+status.textContent=
+"Welcome to TRIBE! Your account has been created. Please check your email and click the verification link. After verification, sign in and complete your member profile.";
+
+form.reset();
+
+} catch(error){
+status.textContent="Registration error: "+error.message;
+} finally {
+button.disabled=false;
+button.textContent="CREATE TRIBE ACCOUNT";
+}
 });
 </script>
 </body>
