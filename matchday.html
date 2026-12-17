@@ -230,6 +230,66 @@ function escapeText(value) {
 }
 
 loadMatches();
+
+async function loadScorerMatches() {
+  const select = document.getElementById("scorerMatch");
+
+  const { data: { session } } = await client.auth.getSession();
+
+  if (!session) {
+    select.innerHTML = '<option value="">Please log in first</option>';
+    return;
+  }
+
+  const { data, error } = await client
+    .from("cricket_matches")
+    .select("id, match_name")
+    .eq("organiser_id", session.user.id);
+
+  if (error) {
+    select.innerHTML = '<option value="">Unable to load matches</option>';
+    return;
+  }
+
+  select.innerHTML = '<option value="">Choose your match</option>';
+
+  (data || []).forEach(match => {
+    const option = document.createElement("option");
+    option.value = match.id;
+    option.textContent = match.match_name;
+    select.appendChild(option);
+  });
+}
+
+async function appointScorer() {
+  const message = document.getElementById("scorerMessage");
+  const matchId = document.getElementById("scorerMatch").value;
+  const scorerId = document.getElementById("scorerId").value.trim();
+
+  if (!matchId || !scorerId) {
+    message.textContent = "Choose a match and enter the scorer's User ID.";
+    return;
+  }
+
+  const { data: { session } } = await client.auth.getSession();
+
+  if (!session) {
+    message.textContent = "Please log in first.";
+    return;
+  }
+
+  const { error } = await client.from("match_scorers").insert({
+    match_id: matchId,
+    scorer_id: scorerId,
+    appointed_by: session.user.id
+  });
+
+  message.textContent = error
+    ? "Error: " + error.message
+    : "Official scorer appointed successfully!";
+}
+
+loadScorerMatches();
   
 </script>
 </body>
