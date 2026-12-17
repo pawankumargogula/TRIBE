@@ -1,0 +1,141 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TRIBE | Member Profile</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101712;color:#f4f7f2;font-family:Arial,sans-serif;padding:24px}
+main{max-width:520px;margin:30px auto;background:#19251d;padding:26px;border-radius:18px}
+h1{color:#c5f36b;letter-spacing:3px}
+p{color:#b8c4b8}
+label{display:block;margin:18px 0 7px;color:#dce8d9}
+input,textarea,select{width:100%;padding:13px;border-radius:9px;border:1px solid #405345;background:#101712;color:white;font-size:15px}
+textarea{min-height:100px;resize:vertical}
+button{width:100%;padding:15px;margin-top:22px;border:0;border-radius:9px;background:#c5f36b;color:#101712;font-weight:bold;font-size:15px}
+#status{margin-top:18px;color:#c5f36b;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<main>
+<h1>TRIBE</h1>
+<p>YOUR ADVENTURE. YOUR PEOPLE. YOUR PROFILE.</p>
+
+<form id="profileForm">
+<label>Full Name</label>
+<input id="full_name" required maxlength="100">
+
+<label>City</label>
+<input id="city" required maxlength="100">
+
+<label>Profile Photo URL</label>
+<input id="avatar_url" type="url" placeholder="https://...">
+
+<label>Adventure Interests</label>
+<select id="interests" multiple size="6">
+<option value="Scuba Diving">Scuba Diving</option>
+<option value="Skydiving">Skydiving</option>
+<option value="Trekking">Trekking</option>
+<option value="Cycling">Cycling</option>
+<option value="Running">Running</option>
+<option value="Swimming">Swimming</option>
+</select>
+<p>Select multiple interests using your phone's selection controls.</p>
+
+<label>Experience Level</label>
+<select id="experience_level" required>
+<option value="">Choose your level</option>
+<option>Beginner</option>
+<option>Intermediate</option>
+<option>Advanced</option>
+<option>Expert</option>
+</select>
+
+<label>About You</label>
+<textarea id="bio" maxlength="500" placeholder="Tell the TRIBE about yourself..."></textarea>
+
+<button type="submit">SAVE PROFILE</button>
+</form>
+<div id="status"></div>
+</main>
+
+<script>
+const SUPABASE_URL = "https://bndnflgywjptvatodjbo.supabase.co";
+const SUPABASE_KEY = "sb_publishable_v4SxMAnRYITuImgcj2ToOQ_pcvd0i6b";
+const client = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+const form = document.getElementById("profileForm");
+const status = document.getElementById("status");
+
+async function loadProfile(){
+  const {data:{session},error} = await client.auth.getSession();
+  if(error || !session){
+    status.textContent="Please sign in first.";
+    form.style.display="none";
+    return;
+  }
+
+  const {data,error:profileError} = await client
+    .from("profiles")
+    .select("*")
+    .eq("id",session.user.id)
+    .maybeSingle();
+
+  if(profileError){
+    status.textContent="Could not load profile: "+profileError.message;
+    return;
+  }
+
+  if(data){
+    document.getElementById("full_name").value=data.full_name||"";
+    document.getElementById("city").value=data.city||"";
+    document.getElementById("avatar_url").value=data.avatar_url||"";
+    document.getElementById("experience_level").value=data.experience_level||"";
+    document.getElementById("bio").value=data.bio||"";
+    const selected=data.interests||[];
+    Array.from(document.getElementById("interests").options).forEach(option=>{
+      option.selected=selected.includes(option.value);
+    });
+  }
+}
+
+form.addEventListener("submit",async function(event){
+  event.preventDefault();
+  status.textContent="Saving profile...";
+
+  const {data:{session},error:authError}=await client.auth.getSession();
+  if(authError || !session){
+    status.textContent="Please sign in first.";
+    return;
+  }
+
+  const interests=Array.from(document.getElementById("interests").selectedOptions)
+    .map(option=>option.value);
+
+  const profile={
+    id:session.user.id,
+    full_name:document.getElementById("full_name").value.trim(),
+    city:document.getElementById("city").value.trim(),
+    avatar_url:document.getElementById("avatar_url").value.trim()||null,
+    interests,
+    experience_level:document.getElementById("experience_level").value,
+    bio:document.getElementById("bio").value.trim(),
+    updated_at:new Date().toISOString()
+  };
+
+  const {error}=await client.from("profiles").upsert(profile,{onConflict:"id"});
+
+  if(error){
+    status.textContent="Error: "+error.message;
+  }else{
+    status.textContent="Profile saved successfully. Welcome to TRIBE!";
+  }
+});
+
+loadProfile();
+</script>
+</body>
+</html>
