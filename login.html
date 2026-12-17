@@ -99,5 +99,26 @@ async function submitAuth(mode) {
 signup.addEventListener("click", () => submitAuth("signup"));
 login.addEventListener("click", () => submitAuth("login"));
 </script>
+  <button id="logoutBtn" style="display:none;padding:12px 24px;background:#b7f34a;color:#111;border:0;border-radius:8px;font-weight:bold;">
+  LOG OUT
+</button>
+
+<script>
+document.getElementById("logoutBtn").onclick = async function() {
+  const { error } = await client.auth.signOut();
+  if (error) {
+    alert(error.message);
+  } else {
+    alert("You have signed out successfully.");
+    location.reload();
+  }
+};
+
+client.auth.getSession().then(({ data }) => {
+  if (data.session) {
+    document.getElementById("logoutBtn").style.display = "block";
+  }
+});
+</script>
 </body>
 </html>
