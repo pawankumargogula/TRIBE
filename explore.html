@@ -1,0 +1,90 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Explore | TRIBE</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#111713;color:#fff;font-family:Arial,sans-serif}
+header{padding:22px 18px;border-bottom:1px solid #303a32}
+.logo{font-size:27px;font-weight:900;letter-spacing:3px;color:#D7FF42}
+.tag{color:#C5CEC7;font-size:13px;margin-top:5px}
+main{padding:22px 18px;max-width:1000px;margin:auto}
+h1{font-size:34px;margin:12px 0}
+p{color:#C5CEC7;line-height:1.5}
+input{width:100%;padding:15px;border-radius:10px;border:1px solid #465148;background:#202921;color:white;font-size:16px;margin:16px 0}
+.filters{display:flex;gap:9px;overflow-x:auto;padding:5px 0 15px}
+.filters button{white-space:nowrap;border:1px solid #465148;background:#202921;color:white;padding:10px 14px;border-radius:22px}
+.filters button.active{background:#D7FF42;color:#111713;border-color:#D7FF42;font-weight:bold}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.activity{background:#202921;border:1px solid #344037;border-radius:13px;padding:17px;min-height:105px}
+.activity .emoji{font-size:27px}
+.activity h3{font-size:15px;margin:12px 0 4px}
+.activity small{color:#AEBBAF}
+nav{position:sticky;bottom:0;background:#111713;border-top:1px solid #344037;display:flex;justify-content:space-around;padding:15px 5px}
+nav a{color:#C5CEC7;text-decoration:none;font-size:12px}
+nav a.current{color:#D7FF42;font-weight:bold}
+#count{color:#D7FF42;font-size:13px;margin:8px 0 16px}
+@media(min-width:650px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">TRIBE</div>
+<div class="tag">FIND YOUR PEOPLE. LIVE YOUR ADVENTURE.</div>
+</header>
+<main>
+<p>DISCOVER YOUR NEXT EXPERIENCE</p>
+<h1>Explore the world.</h1>
+<p>From local sports to extraordinary adventures, find something worth showing up for.</p>
+<input id="search" placeholder="Search activities..." oninput="render()">
+<div class="filters" id="filters"></div>
+<div id="count"></div>
+<div class="grid" id="activities"></div>
+</main>
+<nav>
+<a href="index.html">HOME</a>
+<a href="explore.html" class="current">EXPLORE</a>
+<a href="members.html">COMMUNITY</a>
+<a href="connections.html">CONNECTIONS</a>
+<a href="profile.html">PROFILE</a>
+</nav>
+<script>
+const groups={
+"Water": ["🤿 Scuba Diving","🐠 Snorkelling","🌊 Freediving","🏄 Surfing","🛶 Kayaking","🚣 Rafting","⛵ Sailing","🚤 Jet Skiing","🏄 Paddleboarding","🏊 Swimming"],
+"Air & Adrenaline":["🪂 Skydiving","🪂 Paragliding","🛩️ Paramotoring","🎈 Hot Air Ballooning","🪢 Bungee Jumping","🌉 Ziplining","🧗 Rock Climbing","🏢 Indoor Climbing","🏎️ Go-Karting","🚙 Off-Road Driving"],
+"Outdoor":["🥾 Trekking","🏞️ Hiking","🏕️ Camping","🏔️ Mountaineering","🏃 Trail Running","🚴 Road Cycling","🚵 Mountain Biking","🏍️ Motorcycling","🐎 Horse Riding","🦁 Wildlife Safaris"],
+"Sports & Fitness":["🏏 Cricket","⚽ Football","🏸 Badminton","🎾 Tennis","🏀 Basketball","🏐 Volleyball","🏓 Pickleball","🏓 Table Tennis","🏃 Running","🏅 Marathons"],
+"Social & Experiences":["📸 Photography Walks","🐦 Birdwatching","🎣 Fishing","🌌 Stargazing","🧘 Yoga","💃 Dance Events","🎵 Music Festivals","😂 Comedy Shows","🎉 Clubbing","🚢 Cruises"],
+"Community":["🎲 Board Games","♟️ Chess","🎮 Esports","🏆 Gaming Tournaments","🚘 Car Meets","🍜 Food Walks","🚗 Road Trips","🏖️ Beach Activities","💪 Fitness Challenges","🤝 Volunteering"]
+};
+let selected="All";
+const filters=document.getElementById("filters");
+filters.innerHTML=["All",...Object.keys(groups)].map(g=>`<button class="${g==="All"?"active":""}" onclick="choose('${g}',this)">${g}</button>`).join("");
+function choose(group,button){
+selected=group;
+document.querySelectorAll(".filters button").forEach(b=>b.classList.remove("active"));
+button.classList.add("active");
+render();
+}
+function render(){
+const q=document.getElementById("search").value.toLowerCase();
+let items=[];
+Object.entries(groups).forEach(([group,names])=>{
+if(selected==="All"||selected===group){
+names.forEach(name=>{if(name.toLowerCase().includes(q))items.push({name,group})});
+}
+});
+document.getElementById("count").textContent=items.length+" activities to discover";
+document.getElementById("activities").innerHTML=items.map(item=>{
+let parts=item.name.split(" ");
+let emoji=parts.shift();
+return `<div class="activity"><div class="emoji">${emoji}</div><h3>${parts.join(" ")}</h3><small>${item.group}</small></div>`;
+}).join("")||"<p>No activities found. Try another search.</p>";
+}
+render();
+</script>
+</body>
+</html>
