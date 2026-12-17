@@ -1,0 +1,66 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Join TRIBE</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101813;color:#f5f7f1;font-family:Arial,sans-serif;padding:25px 16px}
+.container{max-width:520px;margin:35px auto;background:#18231c;padding:28px;border-radius:12px;border:1px solid #ffffff20}
+.logo{font-size:28px;font-weight:900;letter-spacing:5px}
+.logo span{color:#c5f36b}
+h1{font-size:34px;margin-bottom:8px}
+p{color:#a6b1a5;line-height:1.6}
+label{display:block;margin:20px 0 8px;font-size:13px}
+input,select{width:100%;padding:14px;background:#101813;color:white;border:1px solid #465447;border-radius:5px;font-size:15px}
+button{width:100%;margin-top:25px;padding:16px;background:#c5f36b;border:0;border-radius:5px;font-weight:bold;font-size:15px}
+a{color:#c5f36b}
+.note{font-size:12px}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="logo">TRIBE<span>.</span></div>
+<h1>Join the movement.</h1>
+<p>Meet your people. Discover adventures. Create stories worth sharing.</p>
+
+<form id="joinForm">
+<label>Full name</label>
+<input name="name" type="text" placeholder="Your full name" required>
+
+<label>Email address</label>
+<input name="email" type="email" placeholder="you@example.com" required>
+
+<label>Mobile number</label>
+<input name="phone" type="tel" placeholder="Your mobile number" required>
+
+<label>Your city</label>
+<input name="city" type="text" placeholder="e.g. Bengaluru" required>
+
+<label>Favourite adventure</label>
+<select name="interest" required>
+<option value="">Choose an activity</option>
+<option>Scuba Diving</option>
+<option>Skydiving</option>
+<option>Trekking</option>
+<option>Cycling</option>
+<option>Running</option>
+<option>Swimming</option>
+<option>Multiple activities</option>
+</select>
+
+<button type="submit">JOIN TRIBE ↗</button>
+</form>
+<p id="message" class="note"></p>
+<p class="note">Already exploring? <a href="index.html">Back to home</a></p>
+</div>
+<script>
+document.getElementById("joinForm").addEventListener("submit",function(e){
+e.preventDefault();
+document.getElementById("message").textContent="Thank you for your interest in TRIBE! Registration storage will be connected in the next step.";
+});
+</script>
+</body>
+</html>
