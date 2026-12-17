@@ -1,0 +1,103 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TRIBE | Member Access</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101813;color:#f5f7f1;font-family:Arial,sans-serif;padding:25px 16px}
+.container{max-width:440px;margin:50px auto;background:#18231c;padding:28px;border-radius:12px;border:1px solid #ffffff20}
+.logo{font-size:30px;font-weight:900;letter-spacing:5px}
+.logo span{color:#c5f36b}
+h1{font-size:32px;margin-bottom:8px}
+p{color:#a6b1a5;line-height:1.6}
+label{display:block;margin:20px 0 8px;font-size:13px}
+input{width:100%;padding:14px;background:#101813;color:white;border:1px solid #465447;border-radius:5px;font-size:15px}
+button{width:100%;margin-top:18px;padding:15px;background:#c5f36b;border:0;border-radius:5px;font-weight:bold;font-size:15px}
+button:disabled{opacity:.6}
+.secondary{background:transparent;color:#c5f36b;border:1px solid #c5f36b}
+#message{font-size:13px;overflow-wrap:anywhere}
+a{color:#c5f36b}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="logo">TRIBE<span>.</span></div>
+<h1>Member access.</h1>
+<p>Join your people. Your next adventure starts here.</p>
+
+<label>Email address</label>
+<input id="email" type="email" placeholder="you@example.com" required>
+
+<label>Password</label>
+<input id="password" type="password" placeholder="At least 8 characters" minlength="8" required>
+
+<button id="signup">CREATE ACCOUNT</button>
+<button id="login" class="secondary">SIGN IN</button>
+
+<p id="message" aria-live="polite"></p>
+<p><a href="index.html">← Back to TRIBE homepage</a></p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const client = window.supabase.createClient(
+  "https://bndnflgywjptvatodjbo.supabase.co",
+  "sb_publishable_v4SxMAnRYITuImgcj2ToOQ_pcvd0i6b"
+);
+
+const email = document.getElementById("email");
+const password = document.getElementById("password");
+const message = document.getElementById("message");
+const signup = document.getElementById("signup");
+const login = document.getElementById("login");
+
+async function submitAuth(mode) {
+  message.textContent = "";
+
+  if (!email.value.trim() || password.value.length < 8) {
+    message.textContent = "Enter a valid email and password of at least 8 characters.";
+    return;
+  }
+
+  signup.disabled = true;
+  login.disabled = true;
+  message.textContent = "Please wait...";
+
+  try {
+    let result;
+
+    if (mode === "signup") {
+      result = await client.auth.signUp({
+        email: email.value.trim(),
+        password: password.value
+      });
+    } else {
+      result = await client.auth.signInWithPassword({
+        email: email.value.trim(),
+        password: password.value
+      });
+    }
+
+    if (result.error) throw result.error;
+
+    if (mode === "signup" && !result.data.session) {
+      message.textContent = "Account created! Check your email to confirm your account, then sign in.";
+    } else {
+      message.textContent = "Welcome to TRIBE! You are signed in.";
+    }
+  } catch (error) {
+    message.textContent = error.message || "Something went wrong. Please try again.";
+  } finally {
+    signup.disabled = false;
+    login.disabled = false;
+  }
+}
+
+signup.addEventListener("click", () => submitAuth("signup"));
+login.addEventListener("click", () => submitAuth("login"));
+</script>
+</body>
+</html>
