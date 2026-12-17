@@ -1,0 +1,142 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TRIBE | Members</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101712;color:#f4f7f2;font-family:Arial,sans-serif;padding:22px}
+main{max-width:900px;margin:auto}
+h1{color:#c5f36b;letter-spacing:4px}
+.sub{color:#aebcaf}
+input,select{width:100%;padding:14px;margin:8px 0;border:1px solid #405345;border-radius:9px;background:#19251d;color:white}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.member{background:#19251d;border:1px solid #344638;border-radius:14px;padding:18px;margin:14px 0}
+.member h2{margin:0 0 8px;color:#c5f36b;font-size:20px}
+.member p{margin:7px 0;color:#d1dbd0}
+.tag{display:inline-block;background:#30422f;color:#d7f8a0;padding:6px 9px;border-radius:20px;margin:4px;font-size:12px}
+button{background:#c5f36b;color:#101712;border:0;border-radius:8px;padding:12px 18px;font-weight:bold}
+#status{color:#c5f36b;margin:18px 0}
+@media(max-width:550px){.filters{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<h1>TRIBE</h1>
+<p class="sub">FIND YOUR PEOPLE. DISCOVER YOUR TRIBE.</p>
+<h2>Adventure Community</h2>
+<p class="sub">Meet people who share your passion for adventure.</p>
+
+<div id="status">Loading members...</div>
+
+<div class="filters">
+<input id="search" placeholder="Search by name or city">
+<select id="activity">
+<option value="">All adventures</option>
+<option>Scuba Diving</option>
+<option>Skydiving</option>
+<option>Trekking</option>
+<option>Cycling</option>
+<option>Running</option>
+<option>Swimming</option>
+</select>
+</div>
+
+<div id="members"></div>
+</main>
+
+<script>
+const client=window.supabase.createClient(
+"https://bndnflgywjptvatodjbo.supabase.co",
+"sb_publishable_v4SxMAnRYITuImgcj2ToOQ_pcvd0i6b"
+);
+
+const status=document.getElementById("status");
+const container=document.getElementById("members");
+let allMembers=[];
+
+async function loadMembers(){
+const {data:{session},error:authError}=await client.auth.getSession();
+
+if(authError||!session){
+status.textContent="Please sign in to discover TRIBE members.";
+return;
+}
+
+const {data,error}=await client
+.from("profiles")
+.select("full_name,city,bio,experience_level,interests,avatar_url")
+.order("created_at",{ascending:false});
+
+if(error){
+status.textContent="Could not load members: "+error.message;
+return;
+}
+
+allMembers=data||[];
+renderMembers();
+}
+
+function renderMembers(){
+const search=document.getElementById("search").value.toLowerCase();
+const activity=document.getElementById("activity").value;
+
+const filtered=allMembers.filter(member=>{
+const text=(member.full_name||"").toLowerCase()+" "+(member.city||"").toLowerCase();
+const matchesText=text.includes(search);
+const matchesActivity=!activity||(member.interests||[]).includes(activity);
+return matchesText&&matchesActivity;
+});
+
+container.innerHTML="";
+
+if(!filtered.length){
+container.innerHTML="<p class='sub'>No members found yet. Be the first to invite a friend!</p>";
+return;
+}
+
+filtered.forEach(member=>{
+const card=document.createElement("div");
+card.className="member";
+
+const name=document.createElement("h2");
+name.textContent=member.full_name||"TRIBE Member";
+card.appendChild(name);
+
+const city=document.createElement("p");
+city.textContent="📍 "+(member.city||"City not added");
+card.appendChild(city);
+
+const level=document.createElement("p");
+level.textContent="Experience: "+(member.experience_level||"Not specified");
+card.appendChild(level);
+
+const interests=document.createElement("div");
+(member.interests||[]).forEach(item=>{
+const tag=document.createElement("span");
+tag.className="tag";
+tag.textContent=item;
+interests.appendChild(tag);
+});
+card.appendChild(interests);
+
+const bio=document.createElement("p");
+bio.textContent=member.bio||"Adventure enthusiast";
+card.appendChild(bio);
+
+container.appendChild(card);
+});
+
+status.textContent=filtered.length+" TRIBE member(s) found";
+}
+
+document.getElementById("search").addEventListener("input",renderMembers);
+document.getElementById("activity").addEventListener("change",renderMembers);
+
+loadMembers();
+</script>
+</body>
+</html>
