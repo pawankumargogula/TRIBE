@@ -4,88 +4,157 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TRIBE | Find Your People</title>
+<title>TRIBE | Adventure Starts Here</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101914;color:#f5f5f0;font-family:Arial,sans-serif}
-header{padding:22px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #344438}
-.logo{font-size:27px;font-weight:900;color:#b7f34a;letter-spacing:3px}
-main{max-width:650px;margin:45px auto;padding:20px}
-h1{font-size:38px;line-height:1.1}
-p{color:#b8c5b9;line-height:1.6}
-input{width:100%;padding:15px;margin:8px 0;border:1px solid #405344;border-radius:9px;background:#1b2920;color:white;font-size:16px}
-button,.link{display:block;width:100%;padding:15px;margin:12px 0;border:0;border-radius:9px;background:#b7f34a;color:#101914;font-weight:bold;font-size:16px;text-align:center;text-decoration:none;cursor:pointer}
-.link{background:#26382b;color:#b7f34a}
-.panel{background:#19251d;border:1px solid #344438;border-radius:15px;padding:20px;margin-top:22px}
-.small{font-size:13px;color:#aab7ac}
-.hidden{display:none}
+body{margin:0;background:#101713;color:#fff;font-family:Arial,sans-serif}
+header{height:70px;padding:0 18px;display:flex;align-items:center;justify-content:space-between;background:#101713;position:sticky;top:0;z-index:10}
+.logo{font-size:27px;font-weight:900;letter-spacing:4px;color:#c3f45b}
+.header-link{color:#c3f45b;text-decoration:none;font-size:13px;font-weight:bold}
+main{max-width:850px;margin:auto;padding-bottom:85px}
+.hero{min-height:440px;padding:30px 22px;display:flex;flex-direction:column;justify-content:flex-end;background-size:cover;background-position:center;transition:background-image 1s;position:relative}
+.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.88),rgba(0,0,0,.05))}
+.hero-content{position:relative;z-index:1}
+.eyebrow{color:#c3f45b;font-size:12px;letter-spacing:3px;font-weight:bold}
+h1{font-size:43px;line-height:1.04;margin:12px 0}
+.hero p{color:#e0e6df;line-height:1.5;max-width:440px}
+button,.primary{background:#c3f45b;color:#142018;border:0;padding:15px 20px;border-radius:10px;font-weight:bold;text-decoration:none;display:inline-block;cursor:pointer}
+.secondary{background:#27352c;color:#c3f45b}
+.section{padding:24px 18px}
+.section-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+h2{font-size:22px;margin:0}
+.muted{color:#aab6ad;font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.activity{height:175px;border-radius:15px;overflow:hidden;position:relative;background-size:cover;background-position:center}
+.activity:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.8),transparent 75%)}
+.activity span{position:absolute;z-index:1;bottom:14px;left:13px;font-size:17px;font-weight:bold}
+.feature{border-radius:16px;overflow:hidden;background:#1c2921;margin-bottom:14px}
+.feature img{width:100%;height:180px;object-fit:cover;display:block}
+.feature-info{padding:15px}
+.feature-info p{color:#b5c1b7;font-size:13px}
+.panel{background:#1b2920;border:1px solid #344438;border-radius:15px;padding:18px;margin-top:16px}
+input{width:100%;padding:14px;margin:7px 0;background:#101914;color:white;border:1px solid #405344;border-radius:8px}
+.hidden{display:none!important}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#111c15;border-top:1px solid #344438;display:flex;justify-content:space-around;padding:13px 3px;z-index:20}
+.bottom a{color:#c3f45b;text-decoration:none;font-size:11px;text-align:center}
+@media(min-width:650px){.cards{grid-template-columns:repeat(4,1fr)}.hero{min-height:530px;border-radius:0 0 20px 20px}h1{font-size:58px}}
 </style>
 </head>
 <body>
+
 <header>
 <div class="logo">TRIBE</div>
-<div class="small">LIVE MORE. TOGETHER.</div>
+<a class="header-link" href="login.html" id="loginLink">LOGIN / JOIN</a>
+<a class="header-link hidden" href="#" id="logoutLink" onclick="logout()">LOG OUT</a>
 </header>
 
 <main>
-<section id="welcome">
-<h1>FIND YOUR PEOPLE.<br>LIVE MORE.</h1>
-<p>Your adventure community. Discover people, connect and explore new experiences.</p>
-<div class="panel">
-<h2>Member Login</h2>
-<input id="email" type="email" placeholder="Email address">
-<input id="password" type="password" placeholder="Password">
-<button onclick="login()">LOGIN</button>
-<p id="message"></p>
-<a class="link" href="join.html">CREATE A TRIBE ACCOUNT</a>
+<section class="hero" id="hero">
+<div class="hero-content">
+<div class="eyebrow">EXPLORE · CONNECT · EXPERIENCE</div>
+<h1>FIND YOUR<br> NEXT ADVENTURE.</h1>
+<p>Discover incredible experiences and meet people who love adventure as much as you do.</p>
+<a class="primary" href="#activities">EXPLORE NOW</a>
 </div>
 </section>
 
-<section id="dashboard" class="hidden">
-<h1>WELCOME TO TRIBE.</h1>
-<p id="memberEmail"></p>
-<div class="panel">
-<a class="link" href="profile.html">MY PROFILE</a>
-<a class="link" href="members.html">DISCOVER MEMBERS</a>
-<a class="link" href="connections.html">MY CONNECTIONS</a>
-<a class="link" href="join.html">INVITE A MEMBER</a>
+<section class="section" id="activities">
+<div class="section-title">
+<h2>Explore activities</h2>
+<span class="muted">DISCOVER MORE</span>
 </div>
-<button onclick="logout()">LOG OUT</button>
+<div class="cards">
+<div class="activity" style="background-image:url('https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=700')"><span>Scuba Diving</span></div>
+<div class="activity" style="background-image:url('https://images.unsplash.com/photo-1522163182402-834f871fd851?w=700')"><span>Skydiving</span></div>
+<div class="activity" style="background-image:url('https://images.unsplash.com/photo-1551632811-561732d1e306?w=700')"><span>Trekking</span></div>
+<div class="activity" style="background-image:url('https://images.unsplash.com/photo-1517649763962-0c623066013b?w=700')"><span>Cycling</span></div>
+</div>
+</section>
+
+<section class="section">
+<div class="section-title">
+<h2>What's happening</h2>
+<span class="muted">ADVENTURE AWAITS</span>
+</div>
+<div class="feature">
+<img src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=1000" alt="Mountain adventure">
+<div class="feature-info">
+<h2>Make weekends unforgettable.</h2>
+<p>Find new places, join local groups and plan your next experience with TRIBE.</p>
+<a class="primary" href="join.html">JOIN THE COMMUNITY</a>
+</div>
+</div>
+</section>
+
+<section class="section hidden" id="memberArea">
+<div class="panel">
+<div class="eyebrow">YOUR TRIBE</div>
+<h2>Welcome back!</h2>
+<p class="muted" id="memberEmail"></p>
+<a class="primary" href="profile.html">MY PROFILE</a>
+<a class="primary secondary" href="members.html">DISCOVER MEMBERS</a>
+<a class="primary secondary" href="connections.html">MY CONNECTIONS</a>
+</div>
+</section>
+
+<section class="section" id="loginArea">
+<div class="panel">
+<h2>Be part of something bigger.</h2>
+<p class="muted">Create your TRIBE account and start discovering.</p>
+<a class="primary" href="join.html">CREATE ACCOUNT</a>
+<a class="primary secondary" href="login.html">MEMBER LOGIN</a>
+</div>
 </section>
 </main>
 
+<nav class="bottom">
+<a href="index.html">⌂<br>HOME</a>
+<a href="#activities">✦<br>EXPLORE</a>
+<a href="members.html">◎<br>COMMUNITY</a>
+<a href="connections.html">♡<br>CONNECTIONS</a>
+<a href="profile.html">◉<br>PROFILE</a>
+</nav>
+
 <script>
-const client = supabase.createClient(
+const client=supabase.createClient(
 "https://bndnflgywjptvatodjbo.supabase.co",
 "sb_publishable_v4SxMAnRYITuImgcj2ToOQ_pcvd0i6b"
 );
 
-async function showPage(){
- const {data:{session}} = await client.auth.getSession();
- document.getElementById("welcome").classList.toggle("hidden",!!session);
- document.getElementById("dashboard").classList.toggle("hidden",!session);
- if(session) document.getElementById("memberEmail").textContent=session.user.email;
-}
+const heroImages=[
+"https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=1600",
+"https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1600",
+"https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=1600",
+"https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=1600"
+];
 
-async function login(){
- const email=document.getElementById("email").value.trim();
- const password=document.getElementById("password").value;
- const message=document.getElementById("message");
- message.textContent="Signing in...";
- const {error}=await client.auth.signInWithPassword({email,password});
- if(error){message.textContent=error.message;return;}
- showPage();
+let heroIndex=0;
+function changeHero(){
+ document.getElementById("hero").style.backgroundImage=
+ "url('"+heroImages[heroIndex]+"')";
+ heroIndex=(heroIndex+1)%heroImages.length;
 }
+changeHero();
+setInterval(changeHero,7000);
 
+async function showSession(){
+ const {data:{session}}=await client.auth.getSession();
+ const loggedIn=!!session;
+ document.getElementById("memberArea").classList.toggle("hidden",!loggedIn);
+ document.getElementById("loginArea").classList.toggle("hidden",loggedIn);
+ document.getElementById("loginLink").classList.toggle("hidden",loggedIn);
+ document.getElementById("logoutLink").classList.toggle("hidden",!loggedIn);
+ if(loggedIn) document.getElementById("memberEmail").textContent=session.user.email;
+}
 async function logout(){
  const {error}=await client.auth.signOut();
  if(error){alert(error.message);return;}
- showPage();
+ showSession();
+ window.scrollTo(0,0);
 }
-
-client.auth.onAuthStateChange(()=>showPage());
-showPage();
+client.auth.onAuthStateChange(()=>showSession());
+showSession();
 </script>
 </body>
 </html>
