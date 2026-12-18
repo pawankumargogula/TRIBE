@@ -314,7 +314,29 @@ async function searchScorerMembers() {
     select.innerHTML = '<option value="">No members found</option>';
   }
 }
-  
+ async function respondScorer(invitationId, response) {
+  const { data: { session } } = await client.auth.getSession();
+
+  if (!session) return;
+
+  const { error } = await client
+    .from("match_scorers")
+    .update({ status: response })
+    .eq("id", invitationId)
+    .eq("scorer_id", session.user.id)
+    .eq("status", "pending");
+
+  if (error) {
+    alert("Unable to update invitation: " + error.message);
+    return;
+  }
+
+  alert(response === "active"
+    ? "Scorer invitation accepted!"
+    : "Scorer invitation rejected!");
+
+  loadScorerInvitations();
+ } 
 async function appointScorer() {
   const message = document.getElementById("scorerMessage");
   const matchId = document.getElementById("scorerMatch").value;
@@ -342,9 +364,45 @@ async function appointScorer() {
     ? "Error: " + error.message
     : "Official scorer appointed successfully!";
 }
+async function loadScorerInvitations() {
+  const container = document.getElementById("scorerInvitations");
+  const { data: { session } } = await client.auth.getSession();
 
+  if (!session) {
+    container.textContent = "Please log in to view invitations.";
+    return;
+  }
+
+  const { data, error } = await client
+    .from("match_scorers")
+    .select("id, match_id, status")
+    .eq("scorer_id", session.user.id)
+    .eq("status", "pending");
+
+  if (error) {
+    container.textContent = "Could not load invitations.";
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    container.textContent = "No pending scorer invitations.";
+    return;
+  }
+
+  container.innerHTML = "";
+
+  data.forEach(invitation => {
+    const item = document.createElement("div");
+    item.innerHTML = `
+      <p>Cricket match invitation</p>
+      <button onclick="respondScorer('${invitation.id}', 'active')">ACCEPT</button>
+      <button onclick="respondScorer('${invitation.id}', 'rejected')">REJECT</button>
+    `;
+    container.appendChild(item);
+  });
+}
 loadScorerMatches();
-  
+loadScorerInvitations();  
 </script>
 </body>
 </html>
