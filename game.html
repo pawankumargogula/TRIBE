@@ -4,17 +4,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TRIBE | Game Details</title>
+<title>TRIBE | Live Game Centre</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#080d18;color:#f4f7ff;font-family:Arial,sans-serif}
-header{padding:20px;border-bottom:1px solid #26334a;display:flex;justify-content:space-between;align-items:center}
-.logo{font-size:25px;font-weight:900;letter-spacing:3px}.logo span{color:#399bff}
+header{padding:20px;border-bottom:1px solid #26334a}
+.logo{font-size:25px;font-weight:900;letter-spacing:3px}
+.logo span{color:#399bff}
 .tag{font-size:10px;color:#8b9bb5;letter-spacing:2px;margin-top:5px}
 main{max-width:850px;margin:auto;padding:22px 16px 50px}
 .eyebrow{font-size:10px;color:#49aaff;letter-spacing:2px;font-weight:bold}
-h1{font-size:30px;margin:12px 0}
+h1{font-size:28px;margin:12px 0}
+h2{font-size:17px;margin:5px 0 14px}
 .muted{color:#91a1b9;font-size:13px;line-height:1.6}
 .card{background:#111b2d;border:1px solid #283750;border-radius:17px;padding:19px;margin-top:17px}
 .status{display:inline-block;background:#153d36;color:#4ce6ae;padding:7px 11px;border-radius:20px;font-size:10px;font-weight:bold}
@@ -22,35 +24,38 @@ h1{font-size:30px;margin:12px 0}
 .meta div{background:#0b1424;border-radius:12px;padding:13px}
 .meta small{display:block;color:#8394ad;font-size:10px;margin-bottom:7px}
 .meta strong{font-size:13px;overflow-wrap:anywhere}
-h2{font-size:17px;margin:5px 0 14px}
 .teams{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .team{background:#0b1424;border:1px solid #283750;border-radius:13px;padding:17px;text-align:center}
 .team strong{display:block;margin-top:9px;font-size:14px}
 .team small{color:#8b9bb5;font-size:11px}
+.scoreboard{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:15px}
+.score{background:#0b1424;border:1px solid #283750;border-radius:15px;padding:20px 10px;text-align:center}
+.score strong{display:block;font-size:48px;color:#fff;margin:12px 0}
+.score small{color:#8b9bb5;letter-spacing:1px}
+.score button{width:100%;background:#167de8;color:white}
 .player{padding:12px 0;border-bottom:1px solid #26334a;font-size:13px;display:flex;justify-content:space-between}
 button{border:0;border-radius:11px;padding:14px 17px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.4;cursor:not-allowed}
 .primary{background:linear-gradient(90deg,#168aff,#465dff);color:white;width:100%;margin-top:15px}
 .secondary{background:#1b2a40;color:white;border:1px solid #354966;width:100%;margin-top:10px}
+input{background:#0b1424;color:white;border:1px solid #354966;border-radius:9px;padding:12px;width:100%;margin-top:8px}
 #message{font-size:13px;margin-top:13px;line-height:1.5}
 .success{color:#48e4a9}.error{color:#ff8181}
 .hidden{display:none}
 footer{text-align:center;color:#667891;font-size:10px;letter-spacing:2px;padding:25px}
-@media(min-width:600px){h1{font-size:38px}.meta{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:600px){h1{font-size:36px}.meta{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
 <body>
 <header>
- <div>
-  <div class="logo">TRI<span>BE</span></div>
-  <div class="tag">GAME CENTRE</div>
- </div>
- <div style="font-size:11px;color:#42e6a4">● TRIBE SPORTS</div>
+ <div class="logo">TRI<span>BE</span></div>
+ <div class="tag">LIVE SPORTS · GAME CENTRE</div>
 </header>
 
 <main>
- <div class="eyebrow">TRIBE / GAME CENTRE</div>
+ <div class="eyebrow">TRIBE / LIVE GAME</div>
  <h1 id="gameName">Loading game...</h1>
- <p class="muted" id="gameDescription">Your game overview and participants.</p>
+ <p class="muted" id="gameDescription">Your game overview and live scoreboard.</p>
 
  <section class="card">
   <span class="status" id="gameStatus">UPCOMING</span>
@@ -60,8 +65,7 @@ footer{text-align:center;color:#667891;font-size:10px;letter-spacing:2px;padding
    <div><small>PLAYERS PER SIDE</small><strong id="playerCount">—</strong></div>
    <div><small>GAME TYPE</small><strong id="gameType">—</strong></div>
    <div><small>VISIBILITY</small><strong id="visibility">—</strong></div>
-   <div><small>DATE & TIME</small><strong id="startAt">Not scheduled</strong></div>
-   <div><small>VENUE</small><strong id="venue">Not specified</strong></div>
+   <div><small>VENUE</small><strong id="venue">—</strong></div>
   </div>
  </section>
 
@@ -75,23 +79,41 @@ footer{text-align:center;color:#667891;font-size:10px;letter-spacing:2px;padding
  </section>
 
  <section class="card">
+  <div class="eyebrow">LIVE MATCH CENTRE</div>
+  <h2>Live Scoreboard</h2>
+  <p class="muted" id="periodLabel">Period 1 · Points</p>
+  <div class="scoreboard">
+   <div class="score">
+    <small id="scoreTeamA">TEAM A</small>
+    <strong id="scoreA">0</strong>
+    <button id="addA" disabled>+ ADD POINT</button>
+   </div>
+   <div class="score">
+    <small id="scoreTeamB">TEAM B</small>
+    <strong id="scoreB">0</strong>
+    <button id="addB" disabled>+ ADD POINT</button>
+   </div>
+  </div>
+  <p class="muted" id="scoringInfo">Scores will appear here when the game is live.</p>
+ </section>
+
+ <section class="card">
   <div class="eyebrow">YOUR TRIBE</div>
   <h2>Participants</h2>
   <div id="players"><p class="muted">Loading participants...</p></div>
   <button class="primary" id="joinButton">JOIN THIS GAME</button>
-  <p class="muted">Public games can be joined by logged-in members. Private games are currently visible to their organiser.</p>
+  <p class="muted">Public games can be joined by logged-in members.</p>
  </section>
 
  <section class="card">
   <div class="eyebrow">MATCH CONTROL</div>
   <h2>Game management</h2>
-  <p class="muted" id="organiserText">Checking organiser permissions...</p>
+  <p class="muted" id="organiserText">Checking permissions...</p>
   <button class="secondary hidden" id="startButton">START GAME</button>
-  <p class="muted">Live scoring and match controls will be added in the next development stage.</p>
+  <div id="message"></div>
  </section>
-
- <div id="message"></div>
 </main>
+
 <footer>TRIBE · EVERY GAME HAS A STORY</footer>
 
 <script>
@@ -99,31 +121,36 @@ const SUPABASE_URL="https://bndnflgywjptvatodjbo.supabase.co";
 const SUPABASE_KEY="sb_publishable_v4SxMAnRYITuImgcj2ToOQ_pcvd0i6b";
 const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-const params=new URLSearchParams(window.location.search);
-const gameId=params.get("id");
+const gameId=new URLSearchParams(location.search).get("id");
 let currentUser=null;
 let currentGame=null;
+let canScore=false;
+let teamNames=["TEAM A","TEAM B"];
+let scoreChannel=null;
 
 function message(text,type=""){
  const el=document.getElementById("message");
  el.textContent=text;
  el.className=type;
 }
+function escapeHTML(value){
+ return String(value).replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ })[c]);
+}
 
 async function loadGame(){
  if(!gameId){
-  message("Game ID is missing. Open this page using a game link.","error");
   document.getElementById("gameName").textContent="Game not selected";
+  message("Game ID is missing. Open this page using a game link.","error");
   return;
  }
-
  try{
   const {data:{session}}=await client.auth.getSession();
   currentUser=session?.user||null;
 
-  const {data:game,error}=await client
-   .from("sport_games").select("*").eq("id",gameId).single();
-
+  const {data:game,error}=await client.from("sport_games")
+   .select("*").eq("id",gameId).single();
   if(error)throw error;
   currentGame=game;
 
@@ -136,20 +163,25 @@ async function loadGame(){
   document.getElementById("gameType").textContent=game.game_type;
   document.getElementById("visibility").textContent=game.visibility;
   document.getElementById("venue").textContent=game.venue||"Not specified";
-  document.getElementById("startAt").textContent=game.start_at
-   ?new Date(game.start_at).toLocaleString():"Not scheduled";
 
   const isOrganiser=currentUser?.id===game.created_by;
   document.getElementById("organiserText").textContent=
    isOrganiser?"You are the organiser of this game.":"Organiser controls are restricted.";
 
-  if(isOrganiser && game.status==="upcoming"){
+  if(isOrganiser&&game.status==="upcoming"){
    document.getElementById("startButton").classList.remove("hidden");
   }
-
   await Promise.all([loadTeams(),loadPlayers()]);
-  if(!currentUser)document.getElementById("joinButton").textContent="LOGIN TO JOIN";
-  else if(isOrganiser)document.getElementById("joinButton").classList.add("hidden");
+  await checkScoringPermission();
+  await loadScores();
+
+  if(!currentUser){
+   document.getElementById("joinButton").textContent="LOGIN TO JOIN";
+  }else if(isOrganiser){
+   document.getElementById("joinButton").classList.add("hidden");
+  }
+  if(game.status==="live")enableScoring();
+  subscribeToScores();
  }catch(error){
   document.getElementById("gameName").textContent="Unable to load game";
   message(error.message,"error");
@@ -160,18 +192,18 @@ async function loadTeams(){
  const {data,error}=await client.from("sport_game_teams")
   .select("team_name,team_color").eq("game_id",gameId);
  if(error)throw error;
-
  const container=document.getElementById("teams");
- if(!data.length){
-  container.innerHTML='<p class="muted">Teams have not been added yet.</p>';
-  return;
+ if(data.length){
+  teamNames=[data[0]?.team_name||"TEAM A",data[1]?.team_name||"TEAM B"];
+  container.innerHTML=data.map((team,i)=>`
+   <div class="team">
+    <div style="height:4px;background:${team.team_color||"#278BFF"};border-radius:5px"></div>
+    <small>TEAM ${i+1}</small>
+    <strong>${escapeHTML(team.team_name)}</strong>
+   </div>`).join("");
  }
- container.innerHTML=data.map((team,i)=>`
-  <div class="team">
-   <div style="height:4px;background:${team.team_color||"#278BFF"};border-radius:5px"></div>
-   <small>TEAM ${i+1}</small>
-   <strong>${escapeHTML(team.team_name)}</strong>
-  </div>`).join("");
+ document.getElementById("scoreTeamA").textContent=teamNames[0].toUpperCase();
+ document.getElementById("scoreTeamB").textContent=teamNames[1].toUpperCase();
 }
 
 async function loadPlayers(){
@@ -179,7 +211,6 @@ async function loadPlayers(){
   .select("user_id,role,invitation_status")
   .eq("game_id",gameId).eq("invitation_status","accepted");
  if(error)throw error;
-
  const container=document.getElementById("players");
  if(!data.length){
   container.innerHTML='<p class="muted">No participants yet.</p>';
@@ -192,11 +223,73 @@ async function loadPlayers(){
   </div>`).join("");
 }
 
-function escapeHTML(value){
- return String(value).replace(/[&<>"']/g,c=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
- })[c]);
+async function checkScoringPermission(){
+ if(!currentUser)return;
+ if(currentUser.id===currentGame.created_by){
+  canScore=true;
+  return;
+ }
+ const {data,error}=await client.from("sport_game_players")
+  .select("role").eq("game_id",gameId)
+  .eq("user_id",currentUser.id)
+  .eq("invitation_status","accepted").maybeSingle();
+ if(error)throw error;
+ canScore=data?.role==="scorer";
 }
+
+async function loadScores(){
+ const {data,error}=await client.from("sport_game_events")
+  .select("event_type,period,event_data")
+  .eq("game_id",gameId).order("created_at",{ascending:true});
+ if(error)throw error;
+
+ let a=0,b=0;
+ data.forEach(event=>{
+  if(event.event_type!=="score")return;
+  const points=Number(event.event_data?.points)||0;
+  if(event.event_data?.team==="A")a+=points;
+  if(event.event_data?.team==="B")b+=points;
+ });
+ document.getElementById("scoreA").textContent=a;
+ document.getElementById("scoreB").textContent=b;
+}
+
+function enableScoring(){
+ const live=currentGame?.status==="live";
+ const enabled=live&&canScore;
+ document.getElementById("addA").disabled=!enabled;
+ document.getElementById("addB").disabled=!enabled;
+ document.getElementById("scoringInfo").textContent=
+  enabled?"You are authorised to update this live scoreboard.":
+  live?"Live scores are visible. Only the organiser or appointed scorer can update them.":
+  "The scoreboard will become active when the game starts.";
+}
+
+async function addPoint(team){
+ if(!canScore||currentGame?.status!=="live"){
+  message("You are not authorised to update this score.","error");
+  return;
+ }
+ const button=document.getElementById(team==="A"?"addA":"addB");
+ button.disabled=true;
+ const {error}=await client.from("sport_game_events").insert({
+  game_id:gameId,
+  event_type:"score",
+  period:1,
+  event_data:{team:team,points:1},
+  created_by:currentUser.id
+ });
+ if(error){
+  message(error.message,"error");
+ }else{
+  message("Point recorded successfully.","success");
+  await loadScores();
+ }
+ enableScoring();
+}
+
+document.getElementById("addA").addEventListener("click",()=>addPoint("A"));
+document.getElementById("addB").addEventListener("click",()=>addPoint("B"));
 
 document.getElementById("joinButton").addEventListener("click",async()=>{
  if(!currentUser){
@@ -207,21 +300,26 @@ document.getElementById("joinButton").addEventListener("click",async()=>{
   message("This is a private game. Ask the organiser for an invitation.","error");
   return;
  }
-
  const button=document.getElementById("joinButton");
  button.disabled=true;
- try{
-  const {error}=await client.from("sport_game_players").insert({
-   game_id:gameId,user_id:currentUser.id,
-   role:"player",invitation_status:"accepted"
-  });
-  if(error)throw error;
+ const {data:existing}=await client.from("sport_game_players")
+  .select("id").eq("game_id",gameId).eq("user_id",currentUser.id).maybeSingle();
+ if(existing){
+  button.textContent="JOINED ✓";
+  message("You have already joined this game.","success");
+  return;
+ }
+ const {error}=await client.from("sport_game_players").insert({
+  game_id:gameId,user_id:currentUser.id,
+  role:"player",invitation_status:"accepted"
+ });
+ if(error){
+  message(error.message,"error");
+  button.disabled=false;
+ }else{
   message("You have joined the game!","success");
   button.textContent="JOINED ✓";
   await loadPlayers();
- }catch(error){
-  message(error.message,"error");
-  button.disabled=false;
  }
 });
 
@@ -233,10 +331,22 @@ document.getElementById("startButton").addEventListener("click",async()=>{
  const {error}=await client.from("sport_games")
   .update({status:"live"}).eq("id",gameId);
  if(error){message(error.message,"error");return;}
+ currentGame.status="live";
  document.getElementById("gameStatus").textContent="LIVE";
  document.getElementById("startButton").classList.add("hidden");
+ enableScoring();
  message("Game started!","success");
 });
+
+function subscribeToScores(){
+ if(scoreChannel)return;
+ scoreChannel=client.channel("game-score-"+gameId)
+  .on("postgres_changes",{
+   event:"INSERT",schema:"public",table:"sport_game_events",
+   filter:"game_id=eq."+gameId
+  },()=>loadScores())
+  .subscribe();
+}
 
 loadGame();
 </script>
