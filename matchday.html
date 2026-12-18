@@ -266,6 +266,50 @@ async function loadScorerMatches() {
   });
 }
 
+async function searchScorerMembers() {
+  const search = document.getElementById("scorerSearch").value.trim();
+  const select = document.getElementById("scorerMember");
+
+  if (search.length < 2) {
+    select.innerHTML = '<option value="">Enter at least 2 letters</option>';
+    return;
+  }
+
+  select.innerHTML = '<option value="">Searching...</option>';
+
+  const { data: { session } } = await client.auth.getSession();
+
+  if (!session) {
+    select.innerHTML = '<option value="">Please log in first</option>';
+    return;
+  }
+
+  const { data, error } = await client
+    .from("profiles")
+    .select("id, full_name, city")
+    .ilike("full_name", "%" + search + "%")
+    .neq("id", session.user.id)
+    .limit(10);
+
+  if (error) {
+    select.innerHTML = '<option value="">Search failed</option>';
+    return;
+  }
+
+  select.innerHTML = '<option value="">Select a member</option>';
+
+  (data || []).forEach(member => {
+    const option = document.createElement("option");
+    option.value = member.id;
+    option.textContent = member.full_name + (member.city ? " — " + member.city : "");
+    select.appendChild(option);
+  });
+
+  if (!data || data.length === 0) {
+    select.innerHTML = '<option value="">No members found</option>';
+  }
+}
+  
 async function appointScorer() {
   const message = document.getElementById("scorerMessage");
   const matchId = document.getElementById("scorerMatch").value;
