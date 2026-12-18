@@ -313,7 +313,7 @@ async function searchScorerMembers() {
 async function appointScorer() {
   const message = document.getElementById("scorerMessage");
   const matchId = document.getElementById("scorerMatch").value;
-  const scorerId = document.getElementById("scorerId").value.trim();
+  const scorerId = document.getElementById("scorerMember").value;
 
   if (!matchId || !scorerId) {
     message.textContent = "Choose a match and enter the scorer's User ID.";
