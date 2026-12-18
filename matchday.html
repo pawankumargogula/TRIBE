@@ -402,6 +402,7 @@ async function loadScorerInvitations() {
     return;
   }
 async function loadLiveScoringMatches() {
+  alert("Live scoring function started");
   const select = document.getElementById("liveMatch");
 
   const { data, error } = await client
