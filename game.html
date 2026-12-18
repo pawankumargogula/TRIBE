@@ -510,14 +510,165 @@ async function saveCorrection(){
  if(!reason){msg("Please enter a reason for the correction.","error");return;}
  const old=effectiveDeliveries.find(e=>e.id===target);
  if(!old){msg("Delivery not found.","error");return;}
- const extraType=$("correctExtraType").value;
+
  const replacement={
   ...old.event_data,
   bat_runs:Number($("correctRuns").value)||0,
   extra_runs:Number($("correctExtras").value)||0,
-  extra_type:extraType,
-  wicket_
-  loadGame();
+  extra_type:$("correctExtraType").value,
+  wicket_type:$("correctWicketType").value
+ };
+ replacement.legal_ball=
+  replacement.extra_type!=="wide"&&replacement.extra_type!=="no_ball";
+
+ const {error}=await client.from("sport_game_events").insert({
+  game_id:gameId,
+  event_type:"correction",
+  period:old.period,
+  event_data:{target_event_id:target,replacement,reason},
+  created_by:currentUser.id
+ });
+ if(error){msg(error.message,"error");return;}
+ msg("Correction saved successfully.","success");
+ await loadEvents();
+ renderAll();
+}
+
+async function undoLastDelivery(){
+ if(!canScore||currentGame.status!=="live")return;
+ const last=effectiveDeliveries[effectiveDeliveries.length-1];
+ if(!last){msg("No delivery to undo.","error");return;}
+ if(!confirm("Undo the last delivery?"))return;
+
+ const reason=prompt("Reason for undo:");
+ if(!reason)return;
+
+ const {error}=await client.from("sport_game_events").insert({
+  game_id:gameId,
+  event_type:"void",
+  period:last.period,
+  event_data:{target_event_id:last.id,reason},
+  created_by:currentUser.id
+ });
+ if(error){msg(error.message,"error");return;}
+ msg("Delivery undone.","success");
+ await loadEvents();
+ renderAll();
+}
+
+async function startNextInnings(){
+ if(!canScore||currentGame.status!=="live")return;
+ const next=currentInnings+1;
+ if(next>Number(settings.innings||2))return;
+
+ const {error}=await client.from("sport_game_events").insert({
+  game_id:gameId,
+  event_type:"innings_start",
+  period:next,
+  event_data:{innings:next},
+  created_by:currentUser.id
+ });
+ if(error){msg(error.message,"error");return;}
+ currentInnings=next;
+ msg("Next innings started.","success");
+ await loadEvents();
+ currentInnings=next;
+ renderAll();
+}
+
+async function addGenericScore(team){
+ if(!canScore||currentGame.status!=="live")return;
+ const {error}=await client.from("sport_game_events").insert({
+  game_id:gameId,
+  event_type:"score",
+  period:1,
+  event_data:{team,points:1},
+  created_by:currentUser.id
+ });
+ if(error){msg(error.message,"error");return;}
+ await loadEvents();
+ renderAll();
+}
+
+async function joinGame(){
+ if(!currentUser){
+  msg("Please log in to join this game.","error");
+  return;
+ }
+ const {error}=await client.from("sport_game_players").insert({
+  game_id:gameId,
+  user_id:currentUser.id,
+  role:"player",
+  invitation_status:"accepted"
+ });
+ if(error){
+  msg(error.code==="23505"?"You have already joined this game.":error.message,"error");
+  return;
+ }
+ msg("You joined this game.","success");
+ await loadPlayers();
+}
+
+async function startGame(){
+ if(!currentUser||currentUser.id!==currentGame.created_by)return;
+ const {error}=await client.from("sport_games")
+  .update({status:"live"}).eq("id",gameId);
+ if(error){msg(error.message,"error");return;}
+ currentGame.status="live";
+ $("gameStatus").textContent="LIVE";
+ $("startButton").classList.add("hidden");
+ msg("Game started successfully.","success");
+ renderAll();
+}
+
+function subscribe(){
+ if(scoreChannel)return;
+ scoreChannel=client.channel("game-"+gameId)
+  .on("postgres_changes",{
+   event:"*",
+   schema:"public",
+   table:"sport_game_events",
+   filter:"game_id=eq."+gameId
+  },async()=>{
+   await loadEvents();
+   renderAll();
+  })
+  .on("postgres_changes",{
+   event:"UPDATE",
+   schema:"public",
+   table:"sport_games",
+   filter:"id=eq."+gameId
+  },async()=>{
+   const {data}=await client.from("sport_games")
+    .select("*").eq("id",gameId).single();
+   if(data){
+    currentGame=data;
+    renderAll();
+   }
+  })
+  .subscribe();
+}
+
+$("runButtons").addEventListener("click",e=>{
+ const button=e.target.closest("[data-runs]");
+ if(!button)return;
+ $("runButtons").dataset.selected=button.dataset.runs;
+ document.querySelectorAll("#runButtons button")
+  .forEach(b=>b.style.borderColor=
+   b===button?"#49aaff":"#385273");
+});
+
+$("recordDelivery").addEventListener("click",addDelivery);
+$("saveCorrection").addEventListener("click",saveCorrection);
+$("undoDelivery").addEventListener("click",undoLastDelivery);
+$("nextInnings").addEventListener("click",startNextInnings);
+$("addA").addEventListener("click",()=>addGenericScore("A"));
+$("addB").addEventListener("click",()=>addGenericScore("B"));
+$("joinButton").addEventListener("click",joinGame);
+$("startButton").addEventListener("click",startGame);
+
+loadGame();
 </script>
 </body>
 </html>
+
