@@ -391,7 +391,6 @@ async function loadGame(){
   if(organiser&&g.status==="upcoming")$("startButton").classList.remove("hidden");
 
   await loadTeams();
-  await loadRoster();
   await loadPlayers();
   await loadSettings();
   await loadEvents();
