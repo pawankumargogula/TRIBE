@@ -3,93 +3,317 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TRIBE | Sports Engine</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TRIBE | Universal Sports Engine</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;background:#080d18;color:#f5f7ff;
- font-family:Inter,Arial,sans-serif;
-}
-header{
- padding:22px 20px;border-bottom:1px solid #202b40;
- display:flex;justify-content:space-between;align-items:center;
-}
+body{margin:0;background:#080d18;color:#f4f7ff;font-family:Arial,sans-serif}
+header{padding:20px;border-bottom:1px solid #243149;display:flex;justify-content:space-between;align-items:center}
 .logo{font-size:25px;font-weight:900;letter-spacing:3px}
-.logo span{color:#48a7ff}
-.tag{font-size:10px;color:#8d9bb3;letter-spacing:2px;margin-top:5px}
-.live{color:#42e6a4;font-size:11px;letter-spacing:1px}
-main{padding:25px 18px;max-width:900px;margin:auto}
-.eyebrow{color:#52aaff;font-size:11px;letter-spacing:2px;font-weight:bold}
-h1{font-size:34px;line-height:1.12;margin:12px 0}
-.sub{color:#94a3bb;font-size:14px;line-height:1.6}
-.hero{
- padding:25px;border:1px solid #263a59;border-radius:22px;
- background:linear-gradient(135deg,#142541,#10182a 65%,#102c3c);
- margin:20px 0 30px;
-}
-.hero strong{font-size:19px}
-.hero p{color:#aab8ce;font-size:13px;line-height:1.6}
-.section-title{font-size:17px;margin:28px 0 15px}
-.sports{
- display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;
-}
-.sport{
- background:#111a2b;border:1px solid #26334a;
- border-radius:17px;padding:18px 15px;min-height:112px;
-}
-.sport .emoji{font-size:27px}
-.sport h3{font-size:15px;margin:12px 0 4px}
-.sport p{font-size:11px;color:#8494ad;margin:0}
-.sport:active{border-color:#4aaaff}
-.create{
- width:100%;margin-top:25px;padding:17px;border:0;
- border-radius:14px;background:linear-gradient(90deg,#1687ff,#3864ff);
- color:white;font-size:15px;font-weight:800;
-}
-footer{text-align:center;padding:35px 10px;color:#64738b;font-size:10px;letter-spacing:2px}
-@media(min-width:650px){
- .sports{grid-template-columns:repeat(4,minmax(0,1fr))}
- h1{font-size:46px}
-}
+.logo span{color:#399bff}
+.tag{font-size:10px;color:#8b9bb5;letter-spacing:2px;margin-top:5px}
+main{max-width:850px;margin:auto;padding:25px 17px 50px}
+.eyebrow{color:#43a6ff;font-size:11px;font-weight:bold;letter-spacing:2px}
+h1{font-size:32px;margin:12px 0}
+.sub{color:#94a3ba;font-size:14px;line-height:1.6}
+.section{margin-top:30px}
+.section h2{font-size:18px;margin-bottom:15px}
+.sports{display:grid;grid-template-columns:repeat(2,1fr);gap:11px}
+.sport{background:#111b2d;border:1px solid #283650;border-radius:15px;padding:15px;cursor:pointer;min-height:100px}
+.sport.active{border:1px solid #42a5ff;background:#152b48;box-shadow:0 0 18px #1685ff22}
+.sport .emoji{font-size:25px}
+.sport b{display:block;margin-top:9px;font-size:14px}
+.sport small{color:#8798b2;font-size:11px}
+.panel{background:#101a2b;border:1px solid #263750;border-radius:18px;padding:19px;margin-top:20px}
+label{display:block;font-size:12px;color:#aebbd0;margin:17px 0 8px}
+input,select,textarea{width:100%;background:#080f1d;border:1px solid #30405b;border-radius:10px;padding:13px;color:white;font-size:14px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:#399bff}
+textarea{min-height:75px;resize:vertical}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{cursor:pointer}
+.primary{width:100%;padding:16px;border:0;border-radius:12px;background:linear-gradient(90deg,#168aff,#465dff);color:white;font-size:15px;font-weight:bold;margin-top:22px}
+.secondary{background:#1c2a40;border:1px solid #354967;color:white;padding:12px;border-radius:10px}
+.hidden{display:none}
+.note{color:#8798b2;font-size:12px;line-height:1.5}
+#message{margin-top:15px;font-size:13px;line-height:1.5}
+.success{color:#42e6a4}
+.error{color:#ff7777}
+a{color:#55aeff}
+@media(min-width:600px){.sports{grid-template-columns:repeat(4,1fr)}}
 </style>
 </head>
 <body>
 <header>
  <div>
   <div class="logo">TRI<span>BE</span></div>
-  <div class="tag">SPORTS ENGINE</div>
+  <div class="tag">UNIVERSAL SPORTS ENGINE</div>
  </div>
- <div class="live">● ENGINE ONLINE</div>
+ <div style="color:#42e6a4;font-size:11px">● LIVE PLATFORM</div>
 </header>
 
 <main>
  <div class="eyebrow">ONE PLATFORM. EVERY GAME.</div>
- <h1>Play together.<br>Compete together.</h1>
- <p class="sub">Create games, bring your team together, track every point and build your sporting identity.</p>
+ <h1>Create your game.</h1>
+ <p class="sub">Bring your people together. Choose a sport, configure the rules and create your own game.</p>
 
- <section class="hero">
-  <div class="eyebrow">THE TRIBE EXPERIENCE</div>
-  <h2>Every game has a story.</h2>
-  <p>From a casual badminton game with friends to a competitive cricket match, manage it all in one place.</p>
-  <strong>YOUR GAME. YOUR TRIBE.</strong>
- </section>
+ <div class="section">
+  <h2>01 / Select your sport</h2>
+  <div class="sports" id="sports">
+   <div class="sport active" data-sport="Cricket"><div class="emoji">🏏</div><b>Cricket</b><small>Runs · Wickets · Overs</small></div>
+   <div class="sport" data-sport="Football"><div class="emoji">⚽</div><b>Football</b><small>Goals · Halves · Time</small></div>
+   <div class="sport" data-sport="Basketball"><div class="emoji">🏀</div><b>Basketball</b><small>Points · Quarters</small></div>
+   <div class="sport" data-sport="Badminton"><div class="emoji">🏸</div><b>Badminton</b><small>Rallies · Sets</small></div>
+   <div class="sport" data-sport="Tennis"><div class="emoji">🎾</div><b>Tennis</b><small>Games · Sets</small></div>
+   <div class="sport" data-sport="Volleyball"><div class="emoji">🏐</div><b>Volleyball</b><small>Sets · Points</small></div>
+   <div class="sport" data-sport="Table Tennis"><div class="emoji">🏓</div><b>Table Tennis</b><small>Points · Games</small></div>
+   <div class="sport" data-sport="Other Games"><div class="emoji">＋</div><b>Other Games</b><small>Custom rules</small></div>
+  </div>
+ </div>
 
- <div class="section-title">Choose your sport</div>
- <section class="sports">
-  <div class="sport"><div class="emoji">🏏</div><h3>Cricket</h3><p>Runs · Wickets · Overs</p></div>
-  <div class="sport"><div class="emoji">⚽</div><h3>Football</h3><p>Goals · Time · Teams</p></div>
-  <div class="sport"><div class="emoji">🏀</div><h3>Basketball</h3><p>Points · Quarters · Fouls</p></div>
-  <div class="sport"><div class="emoji">🏸</div><h3>Badminton</h3><p>Rallies · Games · Sets</p></div>
-  <div class="sport"><div class="emoji">🎾</div><h3>Tennis</h3><p>Points · Games · Sets</p></div>
-  <div class="sport"><div class="emoji">🏐</div><h3>Volleyball</h3><p>Sets · Rotations · Points</p></div>
-  <div class="sport"><div class="emoji">🏓</div><h3>Table Tennis</h3><p>Points · Service · Games</p></div>
-  <div class="sport"><div class="emoji">➕</div><h3>Other Games</h3><p>Create your own format</p></div>
- </section>
+ <form id="gameForm">
+  <div class="section panel">
+   <div class="eyebrow">02 / GAME DETAILS</div>
+   <h2 id="selectedTitle">Cricket game</h2>
 
- <button class="create" onclick="alert('Game creation module coming next.')">＋ CREATE A GAME</button>
+   <label>Game name</label>
+   <input id="gameName" required maxlength="80" placeholder="e.g. Saturday Cricket Challenge">
+
+   <div class="grid">
+    <div>
+     <label>Game type</label>
+     <select id="gameType">
+      <option value="casual">Casual</option>
+      <option value="competitive">Competitive</option>
+     </select>
+    </div>
+    <div>
+     <label>Visibility</label>
+     <select id="visibility">
+      <option value="public">Public</option>
+      <option value="private">Private</option>
+     </select>
+    </div>
+   </div>
+
+   <div class="grid">
+    <div>
+     <label>Players per team / side</label>
+     <input id="playerCount" type="number" min="1" max="100" value="11" required>
+    </div>
+    <div>
+     <label>Game format</label>
+     <select id="format">
+      <option value="Custom">Custom</option>
+      <option value="Single">Single</option>
+      <option value="Doubles">Doubles</option>
+      <option value="5-a-side">5-a-side</option>
+      <option value="6-a-side">6-a-side</option>
+      <option value="8-a-side">8-a-side</option>
+      <option value="11-a-side">11-a-side</option>
+     </select>
+    </div>
+   </div>
+
+   <label>Team / Side A name</label>
+   <input id="teamA" placeholder="e.g. TRIBE Warriors">
+
+   <label>Team / Side B name</label>
+   <input id="teamB" placeholder="e.g. TRIBE Titans">
+
+   <label>Venue (optional)</label>
+   <input id="venue" placeholder="Ground, court, park or location">
+
+   <label>Date and time (optional)</label>
+   <input id="startAt" type="datetime-local">
+
+   <label>Description (optional)</label>
+   <textarea id="description" placeholder="Add game details or instructions"></textarea>
+  </div>
+
+  <div class="section panel">
+   <div class="eyebrow">03 / SPORT SETTINGS</div>
+   <h2 id="settingsTitle">Cricket rules</h2>
+   <div id="sportSettings"></div>
+  </div>
+
+  <button class="primary" id="createButton" type="submit">CREATE GAME →</button>
+  <div id="message"></div>
+  <p class="note">Games can be created without an approved venue. Private games will only be visible to their organiser and authorised participants.</p>
+ </form>
 </main>
 
-<footer>TRIBE SPORTS ENGINE · BUILT FOR EVERY PLAYER</footer>
+<script>
+const SUPABASE_URL = "https://bndnflgywjptvatodjbo.supabase.co";
+const SUPABASE_KEY = "sb_publishable_v4SxMAnRYITuImgcj2ToOQ_pcvd0i6b";
+const client = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+let selectedSport = "Cricket";
+
+const settingsDefinitions = {
+ Cricket: [
+  ["Overs per innings","overs",20,1,100],
+  ["Wickets per innings","wickets",10,1,20],
+  ["Number of innings","innings",2,1,4],
+  ["Maximum overs per bowler","max_overs_per_bowler",4,1,100]
+ ],
+ Football: [
+  ["Match duration (minutes)","duration",90,1,240],
+  ["Number of halves","halves",2,1,4],
+  ["Substitutes per team","substitutes",5,0,30]
+ ],
+ Basketball: [
+  ["Number of quarters","quarters",4,1,8],
+  ["Minutes per quarter","minutes_per_quarter",10,1,30],
+  ["Maximum team fouls per quarter","team_fouls",5,1,20]
+ ],
+ Badminton: [
+  ["Points per game","points_per_game",21,1,100],
+  ["Number of games","number_of_games",3,1,7]
+ ],
+ Tennis: [
+  ["Number of sets","sets",3,1,5],
+  ["Tie-break points","tiebreak_points",7,1,20]
+ ],
+ Volleyball: [
+  ["Points per set","points_per_set",25,1,100],
+  ["Number of sets","sets",5,1,9]
+ ],
+ "Table Tennis": [
+  ["Points per game","points_per_game",11,1,100],
+  ["Number of games","number_of_games",5,1,9]
+ ],
+ "Other Games": [
+  ["Points to win","points_to_win",21,1,1000],
+  ["Number of rounds","rounds",1,1,100]
+ ]
+};
+
+function renderSettings(){
+ const fields = settingsDefinitions[selectedSport];
+ document.getElementById("settingsTitle").textContent = selectedSport+" rules";
+ document.getElementById("sportSettings").innerHTML = fields.map(f =>
+  `<label>${f[0]}</label><input type="number" id="setting_${f[1]}" min="${f[3]}" max="${f[4]}" value="${f[2]}" required>`
+ ).join("");
+ document.getElementById("selectedTitle").textContent = selectedSport+" game";
+ document.getElementById("gameName").placeholder = "e.g. TRIBE "+selectedSport+" Challenge";
+ document.getElementById("playerCount").value =
+  selectedSport==="Cricket" ? 11 :
+  selectedSport==="Football" ? 11 :
+  selectedSport==="Basketball" ? 5 :
+  selectedSport==="Badminton" ? 2 :
+  selectedSport==="Tennis" ? 2 :
+  selectedSport==="Volleyball" ? 6 :
+  selectedSport==="Table Tennis" ? 2 : 2;
+}
+
+document.querySelectorAll(".sport").forEach(card=>{
+ card.addEventListener("click",()=>{
+  document.querySelectorAll(".sport").forEach(c=>c.classList.remove("active"));
+  card.classList.add("active");
+  selectedSport = card.dataset.sport;
+  renderSettings();
+ });
+});
+
+document.getElementById("format").addEventListener("change",e=>{
+ const counts = {"5-a-side":5,"6-a-side":6,"8-a-side":8,"11-a-side":11,"Doubles":2,"Single":1};
+ if(counts[e.target.value]) document.getElementById("playerCount").value=counts[e.target.value];
+});
+
+function showMessage(message,type){
+ const box=document.getElementById("message");
+ box.className=type;
+ box.textContent=message;
+}
+
+async function createGame(event){
+ event.preventDefault();
+ const button=document.getElementById("createButton");
+ button.disabled=true;
+ button.textContent="CREATING GAME...";
+ showMessage("Checking your TRIBE login...","");
+
+ try{
+  const {data:{session},error:sessionError}=await client.auth.getSession();
+  if(sessionError) throw sessionError;
+  if(!session){
+   showMessage("Please log in to TRIBE first, then return here to create your game.","error");
+   button.disabled=false;
+   button.textContent="CREATE GAME →";
+   return;
+  }
+
+  const settings={};
+  settingsDefinitions[selectedSport].forEach(f=>{
+   settings[f[1]]=Number(document.getElementById("setting_"+f[1]).value);
+  });
+
+  const startValue=document.getElementById("startAt").value;
+  const game={
+   sport:selectedSport,
+   game_name:document.getElementById("gameName").value.trim(),
+   game_type:document.getElementById("gameType").value,
+   visibility:document.getElementById("visibility").value,
+   format:document.getElementById("format").value,
+   player_count:Number(document.getElementById("playerCount").value),
+   venue:document.getElementById("venue").value.trim() || null,
+   description:document.getElementById("description").value.trim() || null,
+   start_at:startValue ? new Date(startValue).toISOString() : null,
+   overs:selectedSport==="Cricket" ? settings.overs : null,
+   created_by:session.user.id
+  };
+
+  if(!game.game_name) throw new Error("Please enter a game name.");
+  if(!Number.isInteger(game.player_count)||game.player_count<1||game.player_count>100)
+   throw new Error("Enter a valid player count between 1 and 100.");
+
+  const {data:newGame,error:gameError}=await client
+   .from("sport_games").insert(game).select().single();
+  if(gameError) throw gameError;
+
+  const {error:settingsError}=await client
+   .from("sport_game_settings")
+   .insert({game_id:newGame.id,settings});
+  if(settingsError) throw settingsError;
+
+  const {error:playerError}=await client
+   .from("sport_game_players")
+   .insert({
+    game_id:newGame.id,
+    user_id:session.user.id,
+    role:"organiser",
+    invitation_status:"accepted"
+   });
+  if(playerError) throw playerError;
+
+  const teamNames=[
+   document.getElementById("teamA").value.trim(),
+   document.getElementById("teamB").value.trim()
+  ].filter(Boolean);
+
+  if(teamNames.length){
+   const {error:teamError}=await client.from("sport_game_teams").insert(
+    teamNames.map((name,index)=>({
+     game_id:newGame.id,
+     team_name:name,
+     team_color:index===0?"#278BFF":"#42E6A4"
+    }))
+   );
+   if(teamError) throw teamError;
+  }
+
+  showMessage("Game created successfully! Your "+selectedSport+" game is saved in TRIBE. Game ID: "+newGame.id,"success");
+  button.textContent="GAME CREATED ✓";
+ }catch(error){
+  showMessage("Could not complete game creation: "+error.message,"error");
+  button.disabled=false;
+  button.textContent="CREATE GAME →";
+ }
+}
+
+document.getElementById("gameForm").addEventListener("submit",createGame);
+renderSettings();
+</script>
 </body>
 </html>
