@@ -638,27 +638,205 @@ async function loadCurrentScore() {
   const totalRuns = data.reduce((sum, ball) => sum + (ball.runs || 0), 0);
   const wickets = data.filter(ball => ball.wicket).length;
 
+
+async function loadScorerInvitations() {
+  const container = document.getElementById("scorerInvitations");
+  const { data: { session } } = await client.auth.getSession();
+
+  if (!session) {
+    container.textContent = "Please log in to view invitations.";
+    return;
+  }
+
+  const { data, error } = await client
+    .from("match_scorers")
+    .select("id, match_id, status")
+    .eq("scorer_id", session.user.id)
+    .eq("status", "pending");
+
+  if (error) {
+    container.textContent = "Could not load invitations: " + error.message;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    container.textContent = "No pending scorer invitations.";
+    return;
+  }
+
+  container.innerHTML = "";
+
+  data.forEach(invitation => {
+    const item = document.createElement("div");
+    item.innerHTML = `
+      <p>Cricket match invitation</p>
+      <button onclick="respondScorer('${invitation.id}', 'active')">ACCEPT</button>
+      <button onclick="respondScorer('${invitation.id}', 'rejected')">REJECT</button>
+    `;
+    container.appendChild(item);
+  });
+}
+
+async function loadLiveScoringMatches() {
+  const select = document.getElementById("liveMatch");
+
+  const { data, error } = await client
+    .from("cricket_matches")
+    .select("id, match_name, team1, team2, status");
+
+  select.innerHTML = '<option value="">Choose match</option>';
+
+  if (error) {
+    select.innerHTML = '<option value="">Could not load matches</option>';
+    console.error("Live matches error:", error.message);
+    return;
+  }
+
+  (data || []).forEach(match => {
+    const option = document.createElement("option");
+    option.value = match.id;
+    option.textContent =
+      match.match_name + " — " + match.team1 + " vs " + match.team2;
+    select.appendChild(option);
+  });
+}
+
+async function canUpdateScore(matchId, userId) {
+  const { data: match, error } = await client
+    .from("cricket_matches")
+    .select("organiser_id")
+    .eq("id", matchId)
+    .single();
+
+  if (error || !match) return false;
+  if (match.organiser_id === userId) return true;
+
+  const { data: scorer } = await client
+    .from("match_scorers")
+    .select("id")
+    .eq("match_id", matchId)
+    .eq("scorer_id", userId)
+    .eq("status", "active")
+    .maybeSingle();
+
+  return !!scorer;
+}
+
+async function recordBall(runs, wicket) {
+  const matchId = document.getElementById("liveMatch").value;
+  const innings = Number(document.getElementById("innings").value);
+  const message = document.getElementById("scoreMessage");
+
+  const { data: { session } } = await client.auth.getSession();
+
+  if (!session || !matchId) {
+    message.textContent = "Please log in and select a match.";
+    return;
+  }
+
+  if (!await canUpdateScore(matchId, session.user.id)) {
+    message.textContent = "You are not authorised to score this match.";
+    return;
+  }
+
+  const { data: previous, error: previousError } = await client
+    .from("match_events")
+    .select("over_number, ball_number")
+    .eq("match_id", matchId)
+    .eq("innings", innings)
+    .order("over_number", { ascending: false })
+    .order("ball_number", { ascending: false })
+    .limit(1);
+
+  if (previousError) {
+    message.textContent = "Unable to read previous score: " + previousError.message;
+    return;
+  }
+
+  const last = previous && previous.length ? previous[0] : null;
+  let over = last ? last.over_number : 0;
+  let ball = last ? last.ball_number + 1 : 1;
+
+  if (ball > 6) {
+    over = over + 1;
+    ball = 1;
+  }
+
+  const { error } = await client.from("match_events").insert({
+    match_id: matchId,
+    scorer_id: session.user.id,
+    innings: innings,
+    over_number: over,
+    ball_number: ball,
+    event_type: wicket ? "wicket" : "runs",
+    runs: runs,
+    extras: 0,
+    wicket: wicket
+  });
+
+  if (error) {
+    message.textContent = "Score error: " + error.message;
+    return;
+  }
+
+  message.textContent = wicket
+    ? "Wicket recorded!"
+    : runs + " run(s) recorded.";
+
+  await loadCurrentScore();
+}
+
+async function addBall(runs) {
+  await recordBall(runs, false);
+}
+
+async function addWicket() {
+  await recordBall(0, true);
+}
+
+async function loadCurrentScore() {
+  const matchId = document.getElementById("liveMatch").value;
+  const innings = Number(document.getElementById("innings").value);
+
+  if (!matchId) return;
+
+  const { data, error } = await client
+    .from("match_events")
+    .select("runs, wicket, over_number, ball_number")
+    .eq("match_id", matchId)
+    .eq("innings", innings);
+
+  if (error) {
+    document.getElementById("scoreMessage").textContent =
+      "Unable to load score: " + error.message;
+    return;
+  }
+
+  const events = data || [];
+  const totalRuns = events.reduce(
+    (sum, event) => sum + (event.runs || 0), 0
+  );
+  const wickets = events.filter(event => event.wicket).length;
+
   document.getElementById("currentScore").textContent =
     totalRuns + " / " + wickets;
 
-  if (data.length) {
-    const last = data.reduce((a, b) =>
-      a.over_number > b.over_number ||
-      (a.over_number === b.over_number && a.ball_number > b.ball_number)
-        ? a : b
-    );
+  const totalBalls = events.length;
+  const overs = Math.floor(totalBalls / 6);
+  const balls = totalBalls % 6;
 
-    document.getElementById("currentOvers").textContent =
-      "Overs: " + last.over_number + "." + last.ball_number;
-  } else {
-    document.getElementById("currentOvers").textContent = "Overs: 0.0";
-  }
+  document.getElementById("currentOvers").textContent =
+    "Overs: " + overs + "." + balls;
 }
-  
+
 loadScorerMatches();
 loadLiveScoringMatches();
-document.getElementById("liveMatch").addEventListener("change", loadCurrentScore);
+document.getElementById("liveMatch")
+  .addEventListener("change", loadCurrentScore);
+document.getElementById("innings")
+  .addEventListener("change", loadCurrentScore);
 loadScorerInvitations();
+  
 </script>
 </body>
 </html>
