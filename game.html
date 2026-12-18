@@ -92,6 +92,11 @@ footer{text-align:center;color:#667891;font-size:10px;letter-spacing:2px;padding
   <label>Player name</label>
   <input id="rosterPlayerName" type="text" placeholder="Enter player name">
 
+ <label>Search registered TRIBE member</label>
+<input id="memberSearch" type="text" placeholder="Search by member name">
+<div id="memberResults"></div>
+<input type="hidden" id="selectedMemberId">
+ 
   <label>Jersey number</label>
   <input id="rosterJersey" type="number" min="0" max="999" placeholder="Optional">
 
@@ -276,6 +281,42 @@ let allEvents=[],effectiveDeliveries=[],currentInnings=1;
 let scoreChannel=null;
 
 const $=id=>document.getElementById(id);
+
+ async function searchTribeMembers(){
+ const query=$("memberSearch").value.trim();
+ const results=$("memberResults");
+
+ $("selectedMemberId").value="";
+ if(query.length<2){
+  results.innerHTML="";
+  return;
+ }
+
+ const {data,error}=await client
+  .from("profiles")
+  .select("id,full_name")
+  .ilike("full_name","%"+query+"%")
+  .limit(10);
+
+ if(error){
+  results.textContent="Member search unavailable: "+error.message;
+  return;
+ }
+
+ if(!data?.length){
+  results.textContent="No members found.";
+  return;
+ }
+
+ results.innerHTML=data.map(member=>`
+  <button type="button" class="secondary member-result"
+   data-member-id="${safe(member.id)}"
+   data-member-name="${safe(member.full_name)}">
+   ${safe(member.full_name)}
+  </button>
+ `).join("");
+ }
+ 
  async function addRosterPlayer(){
  if(!currentUser||currentGame?.created_by!==currentUser.id){
   $("rosterMessage").textContent="Only the organiser can manage the roster.";
@@ -284,21 +325,26 @@ const $=id=>document.getElementById(id);
 
  const team=$("rosterTeam").value;
  const teamId=window.tribeTeamIds?.[team];
+ const memberId=$("selectedMemberId").value;
  const name=$("rosterPlayerName").value.trim();
  const jersey=$("rosterJersey").value;
  const order=$("rosterOrder").value;
 
- if(!teamId||!name){
-  $("rosterMessage").textContent="Select a team and enter the player's name.";
+ const displayName=memberId
+  ? $("rosterPlayerName").value.trim()
+  : name;
+
+ if(!teamId||!displayName){
+  $("rosterMessage").textContent="Select a team and enter a player name.";
   return;
  }
 
  const {error}=await client.from("sport_game_roster").insert({
   game_id:gameId,
   team_id:teamId,
-  player_user_id:null,
-  display_name:name,
-  is_guest:true,
+  player_user_id:memberId||null,
+  display_name:displayName,
+  is_guest:!memberId,
   jersey_number:jersey===""?null:Number(jersey),
   batting_order:order===""?null:Number(order),
   created_by:currentUser.id
@@ -310,15 +356,15 @@ const $=id=>document.getElementById(id);
  }
 
  $("rosterPlayerName").value="";
+ $("selectedMemberId").value="";
+ $("memberSearch").value="";
+ $("memberResults").innerHTML="";
  $("rosterJersey").value="";
  $("rosterOrder").value="";
  $("rosterMessage").textContent="Player added successfully.";
  await loadRoster();
  }
-function msg(text,type=""){ $("message").textContent=text;$("message").className=type; }
-function safe(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function isCricket(){return String(currentGame?.sport||"").toLowerCase()==="cricket";}
-
+ 
 async function loadGame(){
  if(!gameId){$("gameName").textContent="Game ID missing";return;}
  try{
@@ -779,6 +825,18 @@ $("runButtons").addEventListener("click",e=>{
    b===button?"#49aaff":"#385273");
 });
 $("addRosterPlayer").addEventListener("click",addRosterPlayer);
+ $("memberSearch").addEventListener("input",searchTribeMembers);
+
+$("memberResults").addEventListener("click",e=>{
+ const button=e.target.closest("[data-member-id]");
+ if(!button)return;
+
+ $("selectedMemberId").value=button.dataset.memberId;
+ $("rosterPlayerName").value=button.dataset.memberName;
+ $("memberSearch").value=button.dataset.memberName;
+ $("memberResults").innerHTML="";
+ $("rosterMessage").textContent="TRIBE member selected.";
+});
 $("recordDelivery").addEventListener("click",addDelivery);
 $("saveCorrection").addEventListener("click",saveCorrection);
 $("undoDelivery").addEventListener("click",undoLastDelivery);
