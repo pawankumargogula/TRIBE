@@ -187,22 +187,39 @@ nav a.current{color:#D7FF42}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+
 const SUPABASE_URL = "https://bndnflgywjptvatodjbo.supabase.co";
 const SUPABASE_KEY = "sb_publishable_v4SxMAnRYITuImgcj2ToOQ_pcvd0i6b";
 
 const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-alert("Supabase connected");
+
+// SAFE TEXT DISPLAY
+function escapeText(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+// CREATE MATCH
 document.getElementById("matchForm").addEventListener("submit", async function(e) {
   e.preventDefault();
 
   const message = document.getElementById("message");
   const button = this.querySelector('button[type="submit"]');
+
   button.disabled = true;
   message.textContent = "Creating match...";
 
   try {
-    const { data: { session }, error: sessionError } = await client.auth.getSession();
+    const { data: { session }, error: sessionError } =
+      await client.auth.getSession();
+
     if (sessionError) throw sessionError;
+
     if (!session) {
       message.textContent = "Please log in first.";
       return;
@@ -223,84 +240,88 @@ document.getElementById("matchForm").addEventListener("submit", async function(e
 
     message.textContent = "Success! Your match has been saved.";
     this.reset();
+
+    await loadMatches();
+    await loadScorerMatches();
+    await loadLiveScoringMatches();
+
   } catch (error) {
     message.textContent = "Error: " + error.message;
   } finally {
     button.disabled = false;
   }
 });
-  
+
+// NEARBY MATCHES
 async function loadMatches() {
   const list = document.getElementById("matchList");
   list.innerHTML = "<p>Loading matches...</p>";
 
-  const { data, error } = await client
-    .from("cricket_matches")
-    .select("*")
-    .order("match_date", { ascending: true });
+  try {
+    const { data, error } = await client
+      .from("cricket_matches")
+      .select("*")
+      .order("match_date", { ascending: true });
 
-  if (error) {
-  list.innerHTML = "<p>Database error: " + escapeText(error.message) + "</p>";
-  console.error("Nearby matches error:", error);
-  return;
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
+      list.innerHTML = "<p>No matches yet. Be the first to create one!</p>";
+      return;
+    }
+
+    list.innerHTML = data.map(match => `
+      <div class="card">
+        <div class="label">${escapeText(match.status || "UPCOMING").toUpperCase()}</div>
+        <h3>${escapeText(match.match_name)}</h3>
+        <p>${escapeText(match.team1)} vs ${escapeText(match.team2)}</p>
+        <p>📍 ${escapeText(match.ground)}</p>
+        <p>📅 ${escapeText(match.match_date)} · ${escapeText(match.format)}</p>
+        <p>${match.visibility === "private" ? "🔒 Private match" : "🌍 Public match"}</p>
+      </div>
+    `).join("");
+
+  } catch (error) {
+    list.textContent = "Database error: " + error.message;
+    console.error("Nearby matches error:", error);
   }
-
-  if (!data || data.length === 0) {
-    list.innerHTML = "<p>No matches yet. Be the first to create one!</p>";
-    return;
-  }
-
-  list.innerHTML = data.map(match => `
-    <div class="card">
-      <div class="label">${match.status.toUpperCase()}</div>
-      <h3>${escapeText(match.match_name)}</h3>
-      <p>${escapeText(match.team1)} vs ${escapeText(match.team2)}</p>
-      <p>📍 ${escapeText(match.ground)}</p>
-      <p>📅 ${escapeText(match.match_date)} · ${escapeText(match.format)}</p>
-      <p>${match.visibility === "private" ? "🔒 Private match" : "🌍 Public match"}</p>
-    </div>
-  `).join("");
 }
 
-function escapeText(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;",
-    '"': "&quot;", "'": "&#39;"
-  })[char]);
-}
-alert("TRIBE JavaScript is running");
-loadMatches();
-
+// ORGANISER'S MATCHES
 async function loadScorerMatches() {
   const select = document.getElementById("scorerMatch");
 
-  const { data: { session } } = await client.auth.getSession();
+  try {
+    const { data: { session } } = await client.auth.getSession();
 
-  if (!session) {
-    select.innerHTML = '<option value="">Please log in first</option>';
-    return;
-  }
+    if (!session) {
+      select.innerHTML = '<option value="">Please log in first</option>';
+      return;
+    }
 
-  const { data, error } = await client
-    .from("cricket_matches")
-    .select("id, match_name")
-    .eq("organiser_id", session.user.id);
+    const { data, error } = await client
+      .from("cricket_matches")
+      .select("id, match_name")
+      .eq("organiser_id", session.user.id);
 
-  if (error) {
+    if (error) throw error;
+
+    select.innerHTML = '<option value="">Choose your match</option>';
+
+    (data || []).forEach(match => {
+      const option = document.createElement("option");
+      option.value = match.id;
+      option.textContent = match.match_name;
+      select.appendChild(option);
+    });
+
+  } catch (error) {
     select.innerHTML = '<option value="">Unable to load matches</option>';
-    return;
+    console.error(error);
   }
-
-  select.innerHTML = '<option value="">Choose your match</option>';
-
-  (data || []).forEach(match => {
-    const option = document.createElement("option");
-    option.value = match.id;
-    option.textContent = match.match_name;
-    select.appendChild(option);
-  });
 }
 
+// SEARCH MEMBERS
 async function searchScorerMembers() {
   const search = document.getElementById("scorerSearch").value.trim();
   const select = document.getElementById("scorerMember");
@@ -312,42 +333,51 @@ async function searchScorerMembers() {
 
   select.innerHTML = '<option value="">Searching...</option>';
 
+  try {
+    const { data: { session } } = await client.auth.getSession();
+
+    if (!session) {
+      select.innerHTML = '<option value="">Please log in first</option>';
+      return;
+    }
+
+    const { data, error } = await client
+      .from("profiles")
+      .select("id, full_name, city")
+      .ilike("full_name", "%" + search + "%")
+      .neq("id", session.user.id)
+      .limit(10);
+
+    if (error) throw error;
+
+    select.innerHTML = '<option value="">Select a member</option>';
+
+    (data || []).forEach(member => {
+      const option = document.createElement("option");
+      option.value = member.id;
+      option.textContent =
+        member.full_name + (member.city ? " — " + member.city : "");
+      select.appendChild(option);
+    });
+
+    if (!data || data.length === 0) {
+      select.innerHTML = '<option value="">No members found</option>';
+    }
+
+  } catch (error) {
+    select.innerHTML = '<option value="">Search failed: ' +
+      escapeText(error.message) + '</option>';
+  }
+}
+
+// ACCEPT OR REJECT SCORER INVITATION
+async function respondScorer(invitationId, response) {
   const { data: { session } } = await client.auth.getSession();
 
   if (!session) {
-    select.innerHTML = '<option value="">Please log in first</option>';
+    alert("Please log in first.");
     return;
   }
-
-  const { data, error } = await client
-    .from("profiles")
-    .select("id, full_name, city")
-    .ilike("full_name", "%" + search + "%")
-    .neq("id", session.user.id)
-    .limit(10);
-
-  if (error) {
-    select.innerHTML = '<option value="">Search failed</option>';
-    return;
-  }
-
-  select.innerHTML = '<option value="">Select a member</option>';
-
-  (data || []).forEach(member => {
-    const option = document.createElement("option");
-    option.value = member.id;
-    option.textContent = member.full_name + (member.city ? " — " + member.city : "");
-    select.appendChild(option);
-  });
-
-  if (!data || data.length === 0) {
-    select.innerHTML = '<option value="">No members found</option>';
-  }
-}
- async function respondScorer(invitationId, response) {
-  const { data: { session } } = await client.auth.getSession();
-
-  if (!session) return;
 
   const { error } = await client
     .from("match_scorers")
@@ -365,15 +395,17 @@ async function searchScorerMembers() {
     ? "Scorer invitation accepted!"
     : "Scorer invitation rejected!");
 
-  loadScorerInvitations();
- } 
+  await loadScorerInvitations();
+}
+
+// APPOINT OFFICIAL SCORER
 async function appointScorer() {
   const message = document.getElementById("scorerMessage");
   const matchId = document.getElementById("scorerMatch").value;
   const scorerId = document.getElementById("scorerMember").value;
 
   if (!matchId || !scorerId) {
-    message.textContent = "Choose a match and enter the scorer's User ID.";
+    message.textContent = "Choose a match and select a member.";
     return;
   }
 
@@ -394,114 +426,11 @@ async function appointScorer() {
     ? "Error: " + error.message
     : "Official scorer appointed successfully!";
 }
+
+// SCORER INVITATIONS
 async function loadScorerInvitations() {
   const container = document.getElementById("scorerInvitations");
-  const { data: { session } } = await client.auth.getSession();
 
-  if (!session) {
-    container.textContent = "Please log in to view invitations.";
-    return;
-  }
-async function loadLiveScoringMatches() {
-  alert("Live scoring function started");
-  const select = document.getElementById("liveMatch");
-alert("Live scoring function is running");
-  const { data, error } = await client
-    .from("cricket_matches")
-    .select("id, match_name, team1, team2, status");
-
-  console.log("MATCHES:", data);
-  alert(
-  error
-    ? "Database error: " + error.message
-    : "Matches found: " + (data || []).length
-);
-  console.log("ERROR:", error);
-
-  select.innerHTML = '<option value="">Choose match</option>';
-
-  if (error) {
-    alert(error.message);
-    return;
-  }
-
-  (data || []).forEach(match => {
-    const option = document.createElement("option");
-    option.value = match.id;
-    option.textContent = match.match_name;
-    select.appendChild(option);
-  });
-}
-  async function canUpdateScore(matchId, userId) {
-  const { data: match, error } = await client
-    .from("cricket_matches")
-    .select("organiser_id")
-    .eq("id", matchId)
-    .single();
-
-  if (error || !match) return false;
-
-  if (match.organiser_id === userId) return true;
-
-  const { data: scorer } = await client
-    .from("match_scorers")
-    .select("id")
-    .eq("match_id", matchId)
-    .eq("scorer_id", userId)
-    .eq("status", "active")
-    .maybeSingle();
-
-  return !!scorer;
-  }
-  async function addBall(runs) {
-  const matchId = document.getElementById("liveMatch").value;
-  const innings = Number(document.getElementById("innings").value);
-  const message = document.getElementById("scoreMessage");
-
-  const { data: { session } } = await client.auth.getSession();
-
-  if (!session || !matchId) {
-    message.textContent = "Please log in and select a match.";
-    return;
-  }
-async function loadCurrentScore() {
-  const matchId = document.getElementById("liveMatch").value;
-  const innings = Number(document.getElementById("innings").value);
-
-  if (!matchId) return;
-
-  const { data, error } = await client
-    .from("match_events")
-    .select("runs, wicket, over_number, ball_number")
-    .eq("match_id", matchId)
-    .eq("innings", innings);
-
-  if (error) {
-    document.getElementById("scoreMessage").textContent =
-      "Unable to load score.";
-    return;
-  }
-
-  const totalRuns = data.reduce((sum, ball) => sum + (ball.runs || 0), 0);
-  const wickets = data.filter(ball => ball.wicket).length;
-
-  document.getElementById("currentScore").textContent =
-    totalRuns + " / " + wickets;
-  if (data.length) {
-    const last = data.reduce((a, b) =>
-      a.over_number > b.over_number ||
-      (a.over_number === b.over_number && a.ball_number > b.ball_number)
-        ? a : b
-    );
-
-    document.getElementById("currentOvers").textContent =
-      "Overs: " + last.over_number + "." + last.ball_number;
-  } else {
-    document.getElementById("currentOvers").textContent = "Overs: 0.0";
-  }
-}
-async function loadScorerInvitations() {
-  const container = document.getElementById("scorerInvitations");
   const { data: { session } } = await client.auth.getSession();
 
   if (!session) {
@@ -529,15 +458,18 @@ async function loadScorerInvitations() {
 
   data.forEach(invitation => {
     const item = document.createElement("div");
+
     item.innerHTML = `
       <p>Cricket match invitation</p>
       <button onclick="respondScorer('${invitation.id}', 'active')">ACCEPT</button>
       <button onclick="respondScorer('${invitation.id}', 'rejected')">REJECT</button>
     `;
+
     container.appendChild(item);
   });
 }
 
+// LIVE SCORING MATCHES
 async function loadLiveScoringMatches() {
   const select = document.getElementById("liveMatch");
 
@@ -562,146 +494,7 @@ async function loadLiveScoringMatches() {
   });
 }
 
-async function addBall(runs) {
-  const matchId = document.getElementById("liveMatch").value;
-  const innings = Number(document.getElementById("innings").value);
-  const message = document.getElementById("scoreMessage");
-
-  const { data: { session } } = await client.auth.getSession();
-
-  if (!session || !matchId) {
-    message.textContent = "Please log in and select a match.";
-    return;
-  }
-
-  if (!await canUpdateScore(matchId, session.user.id)) {
-    message.textContent = "You are not authorised to score this match.";
-    return;
-  }
-
-  const { data: previous } = await client
-    .from("match_events")
-    .select("over_number, ball_number")
-    .eq("match_id", matchId)
-    .eq("innings", innings)
-    .order("over_number", { ascending: false })
-    .order("ball_number", { ascending: false })
-    .limit(1);
-
-  const last = previous && previous.length ? previous[0] : null;
-  const over = last ? last.over_number : 0;
-  const ball = last ? last.ball_number + 1 : 1;
-
-  if (ball > 6) {
-    message.textContent = "Over complete. Next over setup is needed.";
-    return;
-  }
-
-  const { error } = await client.from("match_events").insert({
-    match_id: matchId,
-    scorer_id: session.user.id,
-    innings,
-    over_number: over,
-    ball_number: ball,
-    event_type: "runs",
-    runs,
-    extras: 0,
-    wicket: false
-  });
-
-  if (error) {
-    message.textContent = "Score error: " + error.message;
-    return;
-  }
-
-  message.textContent = runs + " run(s) recorded.";
-  await loadCurrentScore();
-}
-
-async function loadCurrentScore() {
-  const matchId = document.getElementById("liveMatch").value;
-  const innings = Number(document.getElementById("innings").value);
-
-  if (!matchId) return;
-
-  const { data, error } = await client
-    .from("match_events")
-    .select("runs, wicket, over_number, ball_number")
-    .eq("match_id", matchId)
-    .eq("innings", innings);
-
-  if (error) {
-    document.getElementById("scoreMessage").textContent =
-      "Unable to load score: " + error.message;
-    return;
-  }
-
-  const totalRuns = data.reduce((sum, ball) => sum + (ball.runs || 0), 0);
-  const wickets = data.filter(ball => ball.wicket).length;
-
-
-async function loadScorerInvitations() {
-  const container = document.getElementById("scorerInvitations");
-  const { data: { session } } = await client.auth.getSession();
-
-  if (!session) {
-    container.textContent = "Please log in to view invitations.";
-    return;
-  }
-
-  const { data, error } = await client
-    .from("match_scorers")
-    .select("id, match_id, status")
-    .eq("scorer_id", session.user.id)
-    .eq("status", "pending");
-
-  if (error) {
-    container.textContent = "Could not load invitations: " + error.message;
-    return;
-  }
-
-  if (!data || data.length === 0) {
-    container.textContent = "No pending scorer invitations.";
-    return;
-  }
-
-  container.innerHTML = "";
-
-  data.forEach(invitation => {
-    const item = document.createElement("div");
-    item.innerHTML = `
-      <p>Cricket match invitation</p>
-      <button onclick="respondScorer('${invitation.id}', 'active')">ACCEPT</button>
-      <button onclick="respondScorer('${invitation.id}', 'rejected')">REJECT</button>
-    `;
-    container.appendChild(item);
-  });
-}
-
-async function loadLiveScoringMatches() {
-  const select = document.getElementById("liveMatch");
-
-  const { data, error } = await client
-    .from("cricket_matches")
-    .select("id, match_name, team1, team2, status");
-
-  select.innerHTML = '<option value="">Choose match</option>';
-
-  if (error) {
-    select.innerHTML = '<option value="">Could not load matches</option>';
-    console.error("Live matches error:", error.message);
-    return;
-  }
-
-  (data || []).forEach(match => {
-    const option = document.createElement("option");
-    option.value = match.id;
-    option.textContent =
-      match.match_name + " — " + match.team1 + " vs " + match.team2;
-    select.appendChild(option);
-  });
-}
-
+// CHECK SCORING PERMISSION
 async function canUpdateScore(matchId, userId) {
   const { data: match, error } = await client
     .from("cricket_matches")
@@ -710,6 +503,7 @@ async function canUpdateScore(matchId, userId) {
     .single();
 
   if (error || !match) return false;
+
   if (match.organiser_id === userId) return true;
 
   const { data: scorer } = await client
@@ -723,6 +517,7 @@ async function canUpdateScore(matchId, userId) {
   return !!scorer;
 }
 
+// RECORD RUNS OR WICKET
 async function recordBall(runs, wicket) {
   const matchId = document.getElementById("liveMatch").value;
   const innings = Number(document.getElementById("innings").value);
@@ -759,7 +554,7 @@ async function recordBall(runs, wicket) {
   let ball = last ? last.ball_number + 1 : 1;
 
   if (ball > 6) {
-    over = over + 1;
+    over++;
     ball = 1;
   }
 
@@ -787,14 +582,17 @@ async function recordBall(runs, wicket) {
   await loadCurrentScore();
 }
 
+// RUN BUTTONS
 async function addBall(runs) {
   await recordBall(runs, false);
 }
 
+// WICKET BUTTON
 async function addWicket() {
   await recordBall(0, true);
 }
 
+// DISPLAY CURRENT SCORE
 async function loadCurrentScore() {
   const matchId = document.getElementById("liveMatch").value;
   const innings = Number(document.getElementById("innings").value);
@@ -814,9 +612,11 @@ async function loadCurrentScore() {
   }
 
   const events = data || [];
+
   const totalRuns = events.reduce(
     (sum, event) => sum + (event.runs || 0), 0
   );
+
   const wickets = events.filter(event => event.wicket).length;
 
   document.getElementById("currentScore").textContent =
@@ -830,13 +630,17 @@ async function loadCurrentScore() {
     "Overs: " + overs + "." + balls;
 }
 
+// STARTUP
+loadMatches();
 loadScorerMatches();
 loadLiveScoringMatches();
+loadScorerInvitations();
+
 document.getElementById("liveMatch")
   .addEventListener("change", loadCurrentScore);
+
 document.getElementById("innings")
   .addEventListener("change", loadCurrentScore);
-loadScorerInvitations();
   
 </script>
 </body>
