@@ -404,7 +404,7 @@ async function loadScorerInvitations() {
 async function loadLiveScoringMatches() {
   alert("Live scoring function started");
   const select = document.getElementById("liveMatch");
-
+alert("Live scoring function is running");
   const { data, error } = await client
     .from("cricket_matches")
     .select("id, match_name, team1, team2, status");
