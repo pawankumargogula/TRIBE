@@ -403,31 +403,25 @@ async function loadScorerInvitations() {
   }
 async function loadLiveScoringMatches() {
   const select = document.getElementById("liveMatch");
-  const { data: { session } } = await client.auth.getSession();
-
-  if (!session) {
-    select.innerHTML = '<option value="">Please log in</option>';
-    return;
-  }
 
   const { data, error } = await client
     .from("cricket_matches")
-    .select("id, match_name, team1, team2")
-    .or(`organiser_id.eq.${session.user.id},visibility.eq.public`)
-    .in("status", ["upcoming", "live"]);
+    .select("id, match_name, team1, team2, status");
 
-  if (error) {
-    select.innerHTML = '<option value="">Could not load matches</option>';
-    return;
-  }
+  console.log("MATCHES:", data);
+  console.log("ERROR:", error);
 
   select.innerHTML = '<option value="">Choose match</option>';
+
+  if (error) {
+    alert(error.message);
+    return;
+  }
 
   (data || []).forEach(match => {
     const option = document.createElement("option");
     option.value = match.id;
-    option.textContent = match.match_name + " — " +
-      match.team1 + " vs " + match.team2;
+    option.textContent = match.match_name;
     select.appendChild(option);
   });
 }
