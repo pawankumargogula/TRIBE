@@ -1,0 +1,95 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TRIBE | Sports Engine</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#080d18;color:#f5f7ff;
+ font-family:Inter,Arial,sans-serif;
+}
+header{
+ padding:22px 20px;border-bottom:1px solid #202b40;
+ display:flex;justify-content:space-between;align-items:center;
+}
+.logo{font-size:25px;font-weight:900;letter-spacing:3px}
+.logo span{color:#48a7ff}
+.tag{font-size:10px;color:#8d9bb3;letter-spacing:2px;margin-top:5px}
+.live{color:#42e6a4;font-size:11px;letter-spacing:1px}
+main{padding:25px 18px;max-width:900px;margin:auto}
+.eyebrow{color:#52aaff;font-size:11px;letter-spacing:2px;font-weight:bold}
+h1{font-size:34px;line-height:1.12;margin:12px 0}
+.sub{color:#94a3bb;font-size:14px;line-height:1.6}
+.hero{
+ padding:25px;border:1px solid #263a59;border-radius:22px;
+ background:linear-gradient(135deg,#142541,#10182a 65%,#102c3c);
+ margin:20px 0 30px;
+}
+.hero strong{font-size:19px}
+.hero p{color:#aab8ce;font-size:13px;line-height:1.6}
+.section-title{font-size:17px;margin:28px 0 15px}
+.sports{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;
+}
+.sport{
+ background:#111a2b;border:1px solid #26334a;
+ border-radius:17px;padding:18px 15px;min-height:112px;
+}
+.sport .emoji{font-size:27px}
+.sport h3{font-size:15px;margin:12px 0 4px}
+.sport p{font-size:11px;color:#8494ad;margin:0}
+.sport:active{border-color:#4aaaff}
+.create{
+ width:100%;margin-top:25px;padding:17px;border:0;
+ border-radius:14px;background:linear-gradient(90deg,#1687ff,#3864ff);
+ color:white;font-size:15px;font-weight:800;
+}
+footer{text-align:center;padding:35px 10px;color:#64738b;font-size:10px;letter-spacing:2px}
+@media(min-width:650px){
+ .sports{grid-template-columns:repeat(4,minmax(0,1fr))}
+ h1{font-size:46px}
+}
+</style>
+</head>
+<body>
+<header>
+ <div>
+  <div class="logo">TRI<span>BE</span></div>
+  <div class="tag">SPORTS ENGINE</div>
+ </div>
+ <div class="live">● ENGINE ONLINE</div>
+</header>
+
+<main>
+ <div class="eyebrow">ONE PLATFORM. EVERY GAME.</div>
+ <h1>Play together.<br>Compete together.</h1>
+ <p class="sub">Create games, bring your team together, track every point and build your sporting identity.</p>
+
+ <section class="hero">
+  <div class="eyebrow">THE TRIBE EXPERIENCE</div>
+  <h2>Every game has a story.</h2>
+  <p>From a casual badminton game with friends to a competitive cricket match, manage it all in one place.</p>
+  <strong>YOUR GAME. YOUR TRIBE.</strong>
+ </section>
+
+ <div class="section-title">Choose your sport</div>
+ <section class="sports">
+  <div class="sport"><div class="emoji">🏏</div><h3>Cricket</h3><p>Runs · Wickets · Overs</p></div>
+  <div class="sport"><div class="emoji">⚽</div><h3>Football</h3><p>Goals · Time · Teams</p></div>
+  <div class="sport"><div class="emoji">🏀</div><h3>Basketball</h3><p>Points · Quarters · Fouls</p></div>
+  <div class="sport"><div class="emoji">🏸</div><h3>Badminton</h3><p>Rallies · Games · Sets</p></div>
+  <div class="sport"><div class="emoji">🎾</div><h3>Tennis</h3><p>Points · Games · Sets</p></div>
+  <div class="sport"><div class="emoji">🏐</div><h3>Volleyball</h3><p>Sets · Rotations · Points</p></div>
+  <div class="sport"><div class="emoji">🏓</div><h3>Table Tennis</h3><p>Points · Service · Games</p></div>
+  <div class="sport"><div class="emoji">➕</div><h3>Other Games</h3><p>Create your own format</p></div>
+ </section>
+
+ <button class="create" onclick="alert('Game creation module coming next.')">＋ CREATE A GAME</button>
+</main>
+
+<footer>TRIBE SPORTS ENGINE · BUILT FOR EVERY PLAYER</footer>
+</body>
+</html>
