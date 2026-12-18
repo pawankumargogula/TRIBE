@@ -240,8 +240,9 @@ async function loadMatches() {
     .order("match_date", { ascending: true });
 
   if (error) {
-    list.innerHTML = "<p>Unable to load matches. Please log in.</p>";
-    return;
+  list.innerHTML = "<p>Database error: " + escapeText(error.message) + "</p>";
+  console.error("Nearby matches error:", error);
+  return;
   }
 
   if (!data || data.length === 0) {
