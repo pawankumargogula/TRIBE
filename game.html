@@ -78,7 +78,40 @@ footer{text-align:center;color:#667891;font-size:10px;letter-spacing:2px;padding
    <div class="team">TEAM B</div>
   </div>
  </section>
+<section class="card" id="rosterPanel">
+  <div class="eyebrow">TRIBE TEAM MANAGEMENT</div>
+  <h2>Team Roster</h2>
+  <p class="muted">Manage registered members and guest players for each team.</p>
 
+  <label>Select team</label>
+  <select id="rosterTeam">
+    <option value="A">TEAM A</option>
+    <option value="B">TEAM B</option>
+  </select>
+
+  <label>Player name</label>
+  <input id="rosterPlayerName" type="text" placeholder="Enter player name">
+
+  <label>Jersey number</label>
+  <input id="rosterJersey" type="number" min="0" max="999" placeholder="Optional">
+
+  <label>Batting order</label>
+  <input id="rosterOrder" type="number" min="1" placeholder="Optional">
+
+  <button class="primary" id="addRosterPlayer">ADD PLAYER</button>
+
+  <p class="muted" id="rosterMessage"></p>
+
+  <div id="teamARoster">
+    <h3>TEAM A PLAYERS</h3>
+    <div id="teamAPlayers">No players added yet.</div>
+  </div>
+
+  <div id="teamBRoster">
+    <h3>TEAM B PLAYERS</h3>
+    <div id="teamBPlayers">No players added yet.</div>
+  </div>
+</section>
  <section class="card" id="cricketPanel">
   <div class="eyebrow">TRIBE CRICKET</div>
   <h2>Live Cricket Scorecard</h2>
@@ -243,6 +276,45 @@ let allEvents=[],effectiveDeliveries=[],currentInnings=1;
 let scoreChannel=null;
 
 const $=id=>document.getElementById(id);
+ async function addRosterPlayer(){
+ if(!currentUser||currentGame?.created_by!==currentUser.id){
+  $("rosterMessage").textContent="Only the organiser can manage the roster.";
+  return;
+ }
+
+ const team=$("rosterTeam").value;
+ const teamId=window.tribeTeamIds?.[team];
+ const name=$("rosterPlayerName").value.trim();
+ const jersey=$("rosterJersey").value;
+ const order=$("rosterOrder").value;
+
+ if(!teamId||!name){
+  $("rosterMessage").textContent="Select a team and enter the player's name.";
+  return;
+ }
+
+ const {error}=await client.from("sport_game_roster").insert({
+  game_id:gameId,
+  team_id:teamId,
+  player_user_id:null,
+  display_name:name,
+  is_guest:true,
+  jersey_number:jersey===""?null:Number(jersey),
+  batting_order:order===""?null:Number(order),
+  created_by:currentUser.id
+ });
+
+ if(error){
+  $("rosterMessage").textContent=error.message;
+  return;
+ }
+
+ $("rosterPlayerName").value="";
+ $("rosterJersey").value="";
+ $("rosterOrder").value="";
+ $("rosterMessage").textContent="Player added successfully.";
+ await loadRoster();
+ }
 function msg(text,type=""){ $("message").textContent=text;$("message").className=type; }
 function safe(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function isCricket(){return String(currentGame?.sport||"").toLowerCase()==="cricket";}
@@ -273,6 +345,7 @@ async function loadGame(){
   if(organiser&&g.status==="upcoming")$("startButton").classList.remove("hidden");
 
   await loadTeams();
+  await loadRoster();
   await loadPlayers();
   await loadSettings();
   await loadEvents();
@@ -298,10 +371,26 @@ async function loadGame(){
 
 async function loadTeams(){
  const {data,error}=await client.from("sport_game_teams")
-  .select("team_name,team_color").eq("game_id",gameId);
+  .select("id,team_name,team_color,created_at")
+  .eq("game_id",gameId)
+  .order("created_at",{ascending:true});
+
  if(error)throw error;
+
  if(data?.length){
-  teamNames=[data[0]?.team_name||"TEAM A",data[1]?.team_name||"TEAM B"];
+  const teamA=data[0];
+  const teamB=data[1];
+
+  window.tribeTeamIds={
+   A:teamA?.id,
+   B:teamB?.id
+  };
+
+  teamNames=[
+   teamA?.team_name||"TEAM A",
+   teamB?.team_name||"TEAM B"
+  ];
+
   $("teams").innerHTML=data.map((t,i)=>`
    <div class="team">
     <div style="height:4px;background:${safe(t.team_color||"#278BFF")}"></div>
@@ -309,10 +398,42 @@ async function loadTeams(){
     <strong>${safe(t.team_name)}</strong>
    </div>`).join("");
  }
+
  $("genericTeamA").textContent=teamNames[0];
  $("genericTeamB").textContent=teamNames[1];
 }
+async function loadRoster(){
+ const {data,error}=await client
+  .from("sport_game_roster")
+  .select("team_id,display_name,jersey_number,batting_order,is_guest")
+  .eq("game_id",gameId)
+  .order("batting_order",{ascending:true});
 
+ if(error)throw error;
+
+ const teamA=window.tribeTeamIds?.A;
+ const teamB=window.tribeTeamIds?.B;
+
+ const renderRoster=(teamId)=>{
+  const players=(data||[]).filter(p=>p.team_id===teamId);
+
+  if(!players.length)return "No players added yet.";
+
+  return players.map((p,i)=>`
+   <div class="entry">
+    <strong>${safe(p.display_name)}</strong>
+    <small>
+     ${p.is_guest?"Guest":"TRIBE Member"}
+     ${p.jersey_number!==null?" · Jersey "+p.jersey_number:""}
+     ${p.batting_order!==null?" · Batting order "+p.batting_order:""}
+    </small>
+   </div>
+  `).join("");
+ };
+
+ $("teamAPlayers").innerHTML=renderRoster(teamA);
+ $("teamBPlayers").innerHTML=renderRoster(teamB);
+}
 async function loadPlayers(){
  const {data,error}=await client.from("sport_game_players")
   .select("user_id,role,invitation_status").eq("game_id",gameId)
@@ -657,7 +778,7 @@ $("runButtons").addEventListener("click",e=>{
   .forEach(b=>b.style.borderColor=
    b===button?"#49aaff":"#385273");
 });
-
+$("addRosterPlayer").addEventListener("click",addRosterPlayer);
 $("recordDelivery").addEventListener("click",addDelivery);
 $("saveCorrection").addEventListener("click",saveCorrection);
 $("undoDelivery").addEventListener("click",undoLastDelivery);
