@@ -409,6 +409,11 @@ async function loadLiveScoringMatches() {
     .select("id, match_name, team1, team2, status");
 
   console.log("MATCHES:", data);
+  alert(
+  error
+    ? "Database error: " + error.message
+    : "Matches found: " + (data || []).length
+);
   console.log("ERROR:", error);
 
   select.innerHTML = '<option value="">Choose match</option>';
