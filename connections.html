@@ -4,157 +4,317 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101712">
 <title>TRIBE | Connections</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:22px;background:#101712;color:#f4f7f2;font-family:Arial}
+body{
+ margin:0;padding:20px 16px 100px;
+ background:#101712;color:#f4f7f2;
+ font-family:Arial,sans-serif;
+}
 main{max-width:750px;margin:auto}
-h1{color:#c5f36b;letter-spacing:4px}
-h2{color:#c5f36b;margin-top:30px}
-.sub{color:#aebcaf}
-.card{background:#19251d;border:1px solid #405345;border-radius:13px;padding:17px;margin:12px 0}
-.card h3{margin:0 0 8px}
-.card p{color:#b8c4b8}
-button{border:0;border-radius:7px;padding:11px 15px;margin:5px 5px 0 0;font-weight:bold}
-.accept{background:#c5f36b;color:#101712}
+header{
+ display:flex;justify-content:space-between;
+ align-items:center;gap:12px;
+}
+h1{color:#c5f36b;letter-spacing:5px;margin:10px 0}
+h2{color:#c5f36b;font-size:17px;margin-top:32px}
+.sub{color:#aebcaf;font-size:12px;letter-spacing:2px}
+#status{color:#c5f36b;margin:20px 0;font-size:14px}
+.card{
+ background:linear-gradient(145deg,#1b2a20,#17221a);
+ border:1px solid #354a39;border-radius:15px;
+ padding:17px;margin:12px 0;
+}
+.card h3{margin:0 0 8px;font-size:17px}
+.card p{color:#b8c4b8;font-size:13px}
+button{
+ border:0;border-radius:9px;padding:11px 15px;
+ margin:5px 5px 0 0;font-weight:bold;
+ cursor:pointer;
+}
+button:disabled{opacity:.5;cursor:not-allowed}
+.accept,.primary{background:#c5f36b;color:#101712}
 .reject{background:#633b3b;color:white}
-#status{color:#c5f36b;margin:20px 0}
+.secondary{background:#29382d;color:#e8f0e8}
+.danger{background:#472b2b;color:#ffcccc}
+.signout{background:#29382d;color:#d9e6d9}
+.empty{
+ background:#19251d;border:1px dashed #405345;
+ border-radius:12px;padding:18px;color:#aebcaf;
+ font-size:14px;
+}
+nav{
+ position:fixed;bottom:0;left:0;right:0;
+ background:#101914;border-top:1px solid #344438;
+ padding:15px 5px;
+ display:flex;justify-content:space-around;
+ z-index:999;
+}
+nav a{
+ color:#b7f34a;text-decoration:none;
+ font-size:11px;font-weight:bold;
+}
 </style>
 </head>
+
 <body>
 <main>
-<h1>TRIBE</h1>
-<p class="sub">YOUR ADVENTURE NETWORK</p>
-<div id="status">Loading...</div>
 
-<h2>Incoming Requests</h2>
+<header>
+ <div>
+  <h1>TRIBE</h1>
+  <p class="sub">YOUR ADVENTURE NETWORK</p>
+ </div>
+ <button class="signout" id="signOut">SIGN OUT</button>
+</header>
+
+<div id="status">Loading your network...</div>
+
+<h2>INCOMING REQUESTS</h2>
 <div id="incoming"></div>
 
-<h2>Sent Requests</h2>
+<h2>SENT REQUESTS</h2>
 <div id="sent"></div>
 
-<h2>Your Connections</h2>
+<h2>YOUR CONNECTIONS</h2>
 <div id="accepted"></div>
+
 </main>
 
+<nav>
+ <a href="index.html">HOME</a>
+ <a href="profile.html">PROFILE</a>
+ <a href="members.html">DISCOVER</a>
+ <a href="connections.html">CONNECTIONS</a>
+</nav>
+
 <script>
-const client=window.supabase.createClient(
-"https://bndnflgywjptvatodjbo.supabase.co",
-"sb_publishable_v4SxMAnRYITuImgcj2ToOQ_pcvd0i6b"
+const client = window.supabase.createClient(
+ "https://bndnflgywjptvatodjbo.supabase.co",
+ "sb_publishable_v4SxMAnRYITuImgcj2ToOQ_pcvd0i6b"
 );
 
-const status=document.getElementById("status");
-const incoming=document.getElementById("incoming");
-const sent=document.getElementById("sent");
-const accepted=document.getElementById("accepted");
+const statusBox = document.getElementById("status");
+const incoming = document.getElementById("incoming");
+const sent = document.getElementById("sent");
+const accepted = document.getElementById("accepted");
+const signOutButton = document.getElementById("signOut");
 
-let userId=null;
+let userId = null;
+let busy = false;
+
+function setStatus(message){
+ statusBox.textContent = message;
+}
+
+function makeEmpty(container,message){
+ const div = document.createElement("div");
+ div.className = "empty";
+ div.textContent = message;
+ container.appendChild(div);
+}
+
+function makeButton(label,className,callback){
+ const button = document.createElement("button");
+ button.textContent = label;
+ button.className = className;
+ button.addEventListener("click",callback);
+ return button;
+}
 
 function makeCard(profile,requestId,type){
-const card=document.createElement("div");
-card.className="card";
+ const card = document.createElement("div");
+ card.className = "card";
 
-const name=document.createElement("h3");
-name.textContent=profile?.full_name||"TRIBE Member";
-card.appendChild(name);
+ const name = document.createElement("h3");
+ name.textContent = profile?.full_name || "TRIBE Member";
+ card.appendChild(name);
 
-const city=document.createElement("p");
-city.textContent="📍 "+(profile?.city||"City not added");
-card.appendChild(city);
+ const city = document.createElement("p");
+ city.textContent = profile?.city
+   ? "📍 " + profile.city
+   : "📍 Location private";
+ card.appendChild(city);
 
-if(type==="incoming"){
-const yes=document.createElement("button");
-yes.className="accept";
-yes.textContent="ACCEPT";
-yes.onclick=()=>respond(requestId,"accepted");
-card.appendChild(yes);
+ if(type === "incoming"){
+  card.appendChild(makeButton(
+   "ACCEPT","accept",
+   ()=>respond(requestId,"accept_connection_request")
+  ));
 
-const no=document.createElement("button");
-no.className="reject";
-no.textContent="REJECT";
-no.onclick=()=>respond(requestId,"rejected");
-card.appendChild(no);
-}else{
-const label=document.createElement("p");
-label.textContent=type==="sent"?"Request pending":"Connected";
-card.appendChild(label);
+  card.appendChild(makeButton(
+   "REJECT","reject",
+   ()=>respond(requestId,"reject_connection_request")
+  ));
+ }
+
+ if(type === "sent"){
+  const label = document.createElement("p");
+  label.textContent = "Connection request pending";
+  card.appendChild(label);
+
+  card.appendChild(makeButton(
+   "CANCEL REQUEST","secondary",
+   ()=>respond(requestId,"cancel_connection_request")
+  ));
+ }
+
+ if(type === "accepted"){
+  const label = document.createElement("p");
+  label.textContent = "✓ Connected";
+  card.appendChild(label);
+
+  card.appendChild(makeButton(
+   "REMOVE CONNECTION","danger",
+   ()=>respond(requestId,"remove_connection")
+  ));
+ }
+
+ return card;
 }
-return card;
-}
 
-async function respond(id,value){
-status.textContent="Updating request...";
-const {error}=await client.from("connections")
-.update({status:value}).eq("id",id);
-if(error){status.textContent=error.message;return;}
-await loadRequests();
+async function respond(id,functionName){
+ if(busy)return;
+
+ busy=true;
+ setStatus("Updating your network...");
+
+ try{
+  const {data,error}=await client.rpc(functionName,{
+   p_connection_id:id
+  });
+
+  if(error)throw error;
+
+  if(data!==true){
+   setStatus("This request may already have changed. Refreshing...");
+  }
+
+  await loadRequests();
+
+ }catch(error){
+  console.error(error);
+  setStatus("Unable to update: "+error.message);
+ }finally{
+  busy=false;
+ }
 }
 
 async function loadRequests(){
-const {data:{session},error:authError}=await client.auth.getSession();
-if(authError||!session){
-status.textContent="Please sign in first.";
-return;
+ try{
+  const {data:{session},error:authError}=await client.auth.getSession();
+
+  if(authError)throw authError;
+
+  if(!session){
+   setStatus("Please sign in to view your connections.");
+   return;
+  }
+
+  userId=session.user.id;
+  setStatus("Loading your connections...");
+
+  const {data:requests,error}=await client
+   .from("connections")
+   .select("id,sender_id,receiver_id,status,created_at")
+   .or(`sender_id.eq.${userId},receiver_id.eq.${userId}`)
+   .order("created_at",{ascending:false});
+
+  if(error)throw error;
+
+  const ids=[...new Set((requests||[]).map(r=>
+   r.sender_id===userId?r.receiver_id:r.sender_id
+  ))];
+
+  let profiles={};
+
+  if(ids.length){
+   const {data:people,error:peopleError}=await client.rpc(
+    "get_connection_profiles",
+    {p_member_ids:ids}
+   );
+
+   if(peopleError)throw peopleError;
+
+   (people||[]).forEach(p=>{
+    profiles[p.member_id]=p;
+   });
+  }
+
+  incoming.replaceChildren();
+  sent.replaceChildren();
+  accepted.replaceChildren();
+
+  const counts={incoming:0,sent:0,accepted:0};
+
+  (requests||[]).forEach(r=>{
+   if(r.status==="pending"&&r.receiver_id===userId){
+    incoming.appendChild(
+     makeCard(profiles[r.sender_id],r.id,"incoming")
+    );
+    counts.incoming++;
+
+   }else if(r.status==="pending"&&r.sender_id===userId){
+    sent.appendChild(
+     makeCard(profiles[r.receiver_id],r.id,"sent")
+    );
+    counts.sent++;
+
+   }else if(r.status==="accepted"){
+    const otherId=r.sender_id===userId
+      ?r.receiver_id:r.sender_id;
+
+    accepted.appendChild(
+     makeCard(profiles[otherId],r.id,"accepted")
+    );
+    counts.accepted++;
+   }
+  });
+
+  if(!counts.incoming)
+   makeEmpty(incoming,"No incoming requests yet.");
+
+  if(!counts.sent)
+   makeEmpty(sent,"No pending sent requests.");
+
+  if(!counts.accepted)
+   makeEmpty(accepted,"No connections yet. Explore TRIBE and meet people.");
+
+  setStatus("Your TRIBE network is up to date.");
+
+ }catch(error){
+  console.error(error);
+  setStatus("Error loading connections: "+error.message);
+ }
 }
 
-userId=session.user.id;
-status.textContent="Loading your connections...";
+signOutButton.addEventListener("click",async()=>{
+ signOutButton.disabled=true;
+ setStatus("Signing out...");
 
-const {data:requests,error}=await client.from("connections")
-.select("*")
-.or(`sender_id.eq.${userId},receiver_id.eq.${userId}`)
-.order("created_at",{ascending:false});
+ const {error}=await client.auth.signOut();
 
-if(error){status.textContent=error.message;return;}
+ if(error){
+  setStatus("Sign out failed: "+error.message);
+  signOutButton.disabled=false;
+  return;
+ }
 
-const ids=[...new Set((requests||[]).map(r=>
-r.sender_id===userId?r.receiver_id:r.sender_id
-))];
-
-let profiles={};
-if(ids.length){
-const {data:people,error:peopleError}=await client.from("profiles")
-.select("id,full_name,city")
-.in("id",ids);
-if(peopleError){status.textContent=peopleError.message;return;}
-(people||[]).forEach(p=>profiles[p.id]=p);
-}
-
-incoming.innerHTML="";
-sent.innerHTML="";
-accepted.innerHTML="";
-
-let counts={incoming:0,sent:0,accepted:0};
-
-(requests||[]).forEach(r=>{
-if(r.status==="pending"&&r.receiver_id===userId){
-incoming.appendChild(makeCard(profiles[r.sender_id],r.id,"incoming"));
-counts.incoming++;
-}else if(r.status==="pending"&&r.sender_id===userId){
-sent.appendChild(makeCard(profiles[r.receiver_id],r.id,"sent"));
-counts.sent++;
-}else if(r.status==="accepted"){
-const otherId=r.sender_id===userId?r.receiver_id:r.sender_id;
-accepted.appendChild(makeCard(profiles[otherId],r.id,"accepted"));
-counts.accepted++;
-}
+ window.location.href="login.html";
 });
 
-if(!counts.incoming)incoming.textContent="No incoming requests yet.";
-if(!counts.sent)sent.textContent="No pending sent requests.";
-if(!counts.accepted)accepted.textContent="No connections yet.";
-
-status.textContent="Your TRIBE network is up to date.";
-}
+client.auth.onAuthStateChange((event,session)=>{
+ if(event==="SIGNED_OUT"){
+  window.location.href="login.html";
+ }
+});
 
 loadRequests();
 </script>
-<div style="position:sticky;bottom:0;background:#101914;padding:12px;display:flex;justify-content:space-around;border-top:1px solid #344438;z-index:999;">
-  <a href="index.html" style="color:#b7f34a;text-decoration:none;">HOME</a>
-  <a href="profile.html" style="color:#b7f34a;text-decoration:none;">PROFILE</a>
-  <a href="members.html" style="color:#b7f34a;text-decoration:none;">DISCOVER</a>
-  <a href="connections.html" style="color:#b7f34a;text-decoration:none;">CONNECTIONS</a>
-</div>
+
 </body>
 </html>
