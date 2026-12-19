@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,25 +5,103 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>TRIBE | Member Profile</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101712;color:#f4f7f2;font-family:Arial,sans-serif;padding:24px}
-main{max-width:520px;margin:30px auto;background:#19251d;padding:26px;border-radius:18px}
-h1{color:#c5f36b;letter-spacing:3px}
-p{color:#b8c4b8}
+body{
+  margin:0;
+  background:#101712;
+  color:#f4f7f2;
+  font-family:Arial,sans-serif;
+  padding:20px 16px 90px;
+}
+main{
+  max-width:520px;
+  margin:20px auto;
+  background:#19251d;
+  padding:24px;
+  border:1px solid #344438;
+  border-radius:18px;
+}
+h1{color:#c5f36b;letter-spacing:3px;margin-bottom:8px}
+h2{font-size:17px;color:#c5f36b;margin-top:30px}
+p{color:#b8c4b8;line-height:1.5;font-size:13px}
 label{display:block;margin:18px 0 7px;color:#dce8d9}
-input,textarea,select{width:100%;padding:13px;border-radius:9px;border:1px solid #405345;background:#101712;color:white;font-size:15px}
+input:not([type=checkbox]),textarea,select{
+  width:100%;
+  padding:13px;
+  border-radius:9px;
+  border:1px solid #405345;
+  background:#101712;
+  color:white;
+  font-size:15px;
+}
 textarea{min-height:100px;resize:vertical}
-button{width:100%;padding:15px;margin-top:22px;border:0;border-radius:9px;background:#c5f36b;color:#101712;font-weight:bold;font-size:15px}
+select[multiple]{min-height:145px}
+button{
+  width:100%;
+  padding:15px;
+  margin-top:20px;
+  border:0;
+  border-radius:9px;
+  background:#c5f36b;
+  color:#101712;
+  font-weight:bold;
+  font-size:15px;
+  cursor:pointer;
+}
+button:disabled{opacity:.5}
+.secondary{
+  background:#29392e;
+  color:#e8f1e5;
+  border:1px solid #405345;
+}
 #status{margin-top:18px;color:#c5f36b;overflow-wrap:anywhere}
+.privacy-item{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:13px 0;
+  border-bottom:1px solid #344438;
+}
+.privacy-item label{margin:0;font-size:14px}
+.privacy-item input{
+  width:20px;
+  height:20px;
+  accent-color:#c5f36b;
+  flex-shrink:0;
+}
+.note{font-size:12px;color:#91a092;margin-top:5px}
+nav{
+  position:fixed;
+  bottom:0;
+  left:0;
+  right:0;
+  background:#101914;
+  padding:15px 5px;
+  display:flex;
+  justify-content:space-around;
+  border-top:1px solid #344438;
+  z-index:999;
+}
+nav a{
+  color:#b7f34a;
+  text-decoration:none;
+  font-size:12px;
+  font-weight:bold;
+}
 </style>
 </head>
+
 <body>
+
 <main>
 <h1>TRIBE</h1>
 <p>YOUR ADVENTURE. YOUR PEOPLE. YOUR PROFILE.</p>
 
 <form id="profileForm">
+
 <label>Full Name</label>
 <input id="full_name" required maxlength="100">
 
@@ -55,93 +132,257 @@ button{width:100%;padding:15px;margin-top:22px;border:0;border-radius:9px;backgr
 </select>
 
 <label>About You</label>
-<textarea id="bio" maxlength="500" placeholder="Tell the TRIBE about yourself..."></textarea>
+<textarea id="bio" maxlength="500"
+placeholder="Tell the TRIBE about yourself..."></textarea>
 
-<button type="submit">SAVE PROFILE</button>
+<h2>PROFILE PRIVACY</h2>
+<p>Choose which information other TRIBE members can see. Your full name is displayed when your profile is discoverable.</p>
+
+<div class="privacy-item">
+  <div>
+    <label for="discoverable">Discoverable profile</label>
+    <div class="note">Allow other members to find you.</div>
+  </div>
+  <input type="checkbox" id="discoverable" checked>
+</div>
+
+<div class="privacy-item">
+  <div>
+    <label for="show_city">Show my city</label>
+    <div class="note">Display your city on your member profile.</div>
+  </div>
+  <input type="checkbox" id="show_city">
+</div>
+
+<div class="privacy-item">
+  <div>
+    <label for="show_bio">Show my bio</label>
+    <div class="note">Let members read your introduction.</div>
+  </div>
+  <input type="checkbox" id="show_bio">
+</div>
+
+<div class="privacy-item">
+  <div>
+    <label for="show_experience_level">Show experience level</label>
+    <div class="note">Display your adventure experience.</div>
+  </div>
+  <input type="checkbox" id="show_experience_level">
+</div>
+
+<div class="privacy-item">
+  <div>
+    <label for="show_interests">Show my interests</label>
+    <div class="note">Display your selected activities.</div>
+  </div>
+  <input type="checkbox" id="show_interests">
+</div>
+
+<div class="privacy-item">
+  <div>
+    <label for="show_avatar">Show profile photo</label>
+    <div class="note">Allow your profile photo to appear.</div>
+  </div>
+  <input type="checkbox" id="show_avatar" checked>
+</div>
+
+<button type="submit" id="saveButton">SAVE PROFILE</button>
 </form>
+
+<button type="button" class="secondary" id="signOutButton">SIGN OUT</button>
+
 <div id="status"></div>
 </main>
+
+<nav>
+<a href="index.html">HOME</a>
+<a href="profile.html">PROFILE</a>
+<a href="members.html">DISCOVER</a>
+<a href="connections.html">CONNECTIONS</a>
+</nav>
 
 <script>
 const SUPABASE_URL = "https://bndnflgywjptvatodjbo.supabase.co";
 const SUPABASE_KEY = "sb_publishable_v4SxMAnRYITuImgcj2ToOQ_pcvd0i6b";
-const client = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+const client = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
 
 const form = document.getElementById("profileForm");
 const status = document.getElementById("status");
+const saveButton = document.getElementById("saveButton");
+
+let currentUser = null;
+
+function setStatus(message){
+  status.textContent = message;
+}
 
 async function loadProfile(){
-  const {data:{session},error} = await client.auth.getSession();
-  if(error || !session){
-    status.textContent="Please sign in first.";
-    form.style.display="none";
+  const {data:{session},error:authError} =
+    await client.auth.getSession();
+
+  if(authError || !session){
+    setStatus("Please sign in first.");
+    form.style.display = "none";
+    document.getElementById("signOutButton").style.display = "none";
     return;
   }
 
-  const {data,error:profileError} = await client
+  currentUser = session.user;
+
+  const {data,error} = await client
     .from("profiles")
-    .select("*")
-    .eq("id",session.user.id)
+    .select(`
+      id,
+      full_name,
+      city,
+      avatar_url,
+      interests,
+      experience_level,
+      bio,
+      discoverable,
+      show_city,
+      show_bio,
+      show_experience_level,
+      show_interests,
+      show_avatar
+    `)
+    .eq("id",currentUser.id)
     .maybeSingle();
 
-  if(profileError){
-    status.textContent="Could not load profile: "+profileError.message;
+  if(error){
+    setStatus("Could not load profile: " + error.message);
     return;
   }
 
   if(data){
-    document.getElementById("full_name").value=data.full_name||"";
-    document.getElementById("city").value=data.city||"";
-    document.getElementById("avatar_url").value=data.avatar_url||"";
-    document.getElementById("experience_level").value=data.experience_level||"";
-    document.getElementById("bio").value=data.bio||"";
-    const selected=data.interests||[];
-    Array.from(document.getElementById("interests").options).forEach(option=>{
-      option.selected=selected.includes(option.value);
-    });
+    document.getElementById("full_name").value =
+      data.full_name || "";
+
+    document.getElementById("city").value =
+      data.city || "";
+
+    document.getElementById("avatar_url").value =
+      data.avatar_url || "";
+
+    document.getElementById("experience_level").value =
+      data.experience_level || "";
+
+    document.getElementById("bio").value =
+      data.bio || "";
+
+    const selected = data.interests || [];
+
+    Array.from(document.getElementById("interests").options)
+      .forEach(option=>{
+        option.selected = selected.includes(option.value);
+      });
+
+    document.getElementById("discoverable").checked =
+      data.discoverable ?? true;
+
+    document.getElementById("show_city").checked =
+      data.show_city ?? false;
+
+    document.getElementById("show_bio").checked =
+      data.show_bio ?? false;
+
+    document.getElementById("show_experience_level").checked =
+      data.show_experience_level ?? false;
+
+    document.getElementById("show_interests").checked =
+      data.show_interests ?? false;
+
+    document.getElementById("show_avatar").checked =
+      data.show_avatar ?? true;
   }
 }
 
 form.addEventListener("submit",async function(event){
   event.preventDefault();
-  status.textContent="Saving profile...";
 
-  const {data:{session},error:authError}=await client.auth.getSession();
-  if(authError || !session){
-    status.textContent="Please sign in first.";
+  if(!currentUser){
+    setStatus("Please sign in first.");
     return;
   }
 
-  const interests=Array.from(document.getElementById("interests").selectedOptions)
-    .map(option=>option.value);
+  saveButton.disabled = true;
+  setStatus("Saving your profile...");
 
-  const profile={
-    id:session.user.id,
-    full_name:document.getElementById("full_name").value.trim(),
-    city:document.getElementById("city").value.trim(),
-    avatar_url:document.getElementById("avatar_url").value.trim()||null,
+  const interests = Array.from(
+    document.getElementById("interests").selectedOptions
+  ).map(option=>option.value);
+
+  const profile = {
+    id: currentUser.id,
+
+    full_name:
+      document.getElementById("full_name").value.trim(),
+
+    city:
+      document.getElementById("city").value.trim(),
+
+    avatar_url:
+      document.getElementById("avatar_url").value.trim() || null,
+
     interests,
-    experience_level:document.getElementById("experience_level").value,
-    bio:document.getElementById("bio").value.trim(),
-    updated_at:new Date().toISOString()
+
+    experience_level:
+      document.getElementById("experience_level").value,
+
+    bio:
+      document.getElementById("bio").value.trim(),
+
+    discoverable:
+      document.getElementById("discoverable").checked,
+
+    show_city:
+      document.getElementById("show_city").checked,
+
+    show_bio:
+      document.getElementById("show_bio").checked,
+
+    show_experience_level:
+      document.getElementById("show_experience_level").checked,
+
+    show_interests:
+      document.getElementById("show_interests").checked,
+
+    show_avatar:
+      document.getElementById("show_avatar").checked,
+
+    updated_at: new Date().toISOString()
   };
 
-  const {error}=await client.from("profiles").upsert(profile,{onConflict:"id"});
+  const {error} = await client
+    .from("profiles")
+    .upsert(profile,{onConflict:"id"});
 
   if(error){
-    status.textContent="Error: "+error.message;
+    setStatus("Error saving profile: " + error.message);
   }else{
-    status.textContent="Profile saved successfully. Welcome to TRIBE!";
+    setStatus("Profile and privacy settings saved successfully!");
   }
+
+  saveButton.disabled = false;
 });
+
+document.getElementById("signOutButton")
+  .addEventListener("click",async()=>{
+    const {error} = await client.auth.signOut();
+
+    if(error){
+      setStatus("Sign out failed: " + error.message);
+    }else{
+      window.location.href = "login.html";
+    }
+  });
 
 loadProfile();
 </script>
-  <div style="position:sticky;bottom:0;background:#101914;padding:12px;display:flex;justify-content:space-around;border-top:1px solid #344438;z-index:999;">
-  <a href="index.html" style="color:#b7f34a;text-decoration:none;">HOME</a>
-  <a href="profile.html" style="color:#b7f34a;text-decoration:none;">PROFILE</a>
-  <a href="members.html" style="color:#b7f34a;text-decoration:none;">DISCOVER</a>
-  <a href="connections.html" style="color:#b7f34a;text-decoration:none;">CONNECTIONS</a>
-  </div>
+
 </body>
 </html>
