@@ -1,230 +1,346 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TRIBE | Members</title>
+<meta name="theme-color" content="#101712">
+<title>TRIBE | Discover Members</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101712;color:#f4f7f2;font-family:Arial,sans-serif;padding:22px}
+body{
+ margin:0;background:#101712;color:#f4f7f2;
+ font-family:Arial,sans-serif;padding:20px 16px 100px
+}
 main{max-width:900px;margin:auto}
-h1{color:#c5f36b;letter-spacing:4px}
+h1{color:#c5f36b;letter-spacing:5px}
+h2{color:#c5f36b}
 .sub{color:#aebcaf}
-input,select{width:100%;padding:14px;margin:8px 0;border:1px solid #405345;border-radius:9px;background:#19251d;color:white}
+input,select{
+ width:100%;padding:14px;margin:8px 0;
+ border:1px solid #405345;border-radius:9px;
+ background:#19251d;color:white
+}
 .filters{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.member{background:#19251d;border:1px solid #344638;border-radius:14px;padding:18px;margin:14px 0}
+.member{
+ background:linear-gradient(145deg,#1b2a20,#17221a);
+ border:1px solid #344638;border-radius:15px;
+ padding:18px;margin:14px 0
+}
 .member h2{margin:0 0 8px;color:#c5f36b;font-size:20px}
-.member p{margin:7px 0;color:#d1dbd0}
-.tag{display:inline-block;background:#30422f;color:#d7f8a0;padding:6px 9px;border-radius:20px;margin:4px;font-size:12px}
-button{background:#c5f36b;color:#101712;border:0;border-radius:8px;padding:12px 18px;font-weight:bold;margin-top:12px}
-button:disabled{background:#52604e;color:#ddd}
-a{color:#c5f36b}
+.member p{margin:8px 0;color:#d1dbd0;font-size:14px}
+.tag{
+ display:inline-block;background:#30422f;color:#d7f8a0;
+ padding:6px 9px;border-radius:20px;margin:4px;
+ font-size:12px
+}
+button{
+ background:#c5f36b;color:#101712;border:0;
+ border-radius:9px;padding:12px 18px;
+ font-weight:bold;margin-top:12px;cursor:pointer
+}
+button:disabled{background:#52604e;color:#ddd;cursor:not-allowed}
 #status{color:#c5f36b;margin:18px 0}
+.empty{
+ background:#19251d;border:1px dashed #405345;
+ padding:18px;border-radius:12px;color:#aebcaf
+}
+.member-photo{
+ width:90px;height:90px;object-fit:cover;
+ border-radius:50%;margin:10px 0;
+ border:2px solid #c5f36b
+}
+nav{
+ position:fixed;bottom:0;left:0;right:0;
+ background:#101914;padding:15px 5px;
+ display:flex;justify-content:space-around;
+ border-top:1px solid #344438;z-index:999
+}
+nav a{color:#b7f34a;text-decoration:none;font-size:11px;font-weight:bold}
 @media(max-width:550px){.filters{grid-template-columns:1fr}}
 </style>
 </head>
+
 <body>
 <main>
+
 <h1>TRIBE</h1>
 <p class="sub">FIND YOUR PEOPLE. DISCOVER YOUR TRIBE.</p>
+
 <h2>Adventure Community</h2>
 <p class="sub">Meet people who share your passion for adventure.</p>
 
 <div id="status">Loading members...</div>
 
 <div class="filters">
-<input id="search" placeholder="Search by name or city">
-<select id="activity">
-<option value="">All adventures</option>
-<option>Scuba Diving</option>
-<option>Skydiving</option>
-<option>Trekking</option>
-<option>Cycling</option>
-<option>Running</option>
-<option>Swimming</option>
-</select>
+ <input id="search" placeholder="Search name or visible city">
+ <select id="activity">
+  <option value="">All adventures</option>
+  <option>Scuba Diving</option>
+  <option>Skydiving</option>
+  <option>Trekking</option>
+  <option>Cycling</option>
+  <option>Running</option>
+  <option>Swimming</option>
+ </select>
 </div>
 
 <div id="members"></div>
-<p><a href="connections.html">View My Connections →</a></p>
+
+<p><a href="connections.html" style="color:#c5f36b">
+View My Connections →
+</a></p>
+
 </main>
+
+<nav>
+ <a href="index.html">HOME</a>
+ <a href="profile.html">PROFILE</a>
+ <a href="members.html">DISCOVER</a>
+ <a href="connections.html">CONNECTIONS</a>
+</nav>
 
 <script>
 const client=window.supabase.createClient(
-"https://bndnflgywjptvatodjbo.supabase.co",
-"sb_publishable_v4SxMAnRYITuImgcj2ToOQ_pcvd0i6b"
+ "https://bndnflgywjptvatodjbo.supabase.co",
+ "sb_publishable_v4SxMAnRYITuImgcj2ToOQ_pcvd0i6b"
 );
 
 const status=document.getElementById("status");
 const container=document.getElementById("members");
+
 let allMembers=[];
 let myId=null;
 let myConnections=[];
+let busyIds=new Set();
 
-async function loadMembers(){
-const {data:{session},error:authError}=await client.auth.getSession();
-
-if(authError||!session){
-status.textContent="Please sign in to discover TRIBE members.";
-return;
-}
-
-myId=session.user.id;
-
-const {data:requests,error:requestError}=await client
-.from("connections")
-.select("id,sender_id,receiver_id,status")
-.or(`sender_id.eq.${myId},receiver_id.eq.${myId}`);
-
-if(requestError){
-status.textContent="Could not load connections: "+requestError.message;
-return;
-}
-myConnections=requests||[];
-
-const {data,error}=await client
-.from("profiles")
-.select("id,full_name,city,bio,experience_level,interests,avatar_url")
-.order("created_at",{ascending:false});
-
-if(error){
-status.textContent="Could not load members: "+error.message;
-return;
-}
-
-allMembers=data||[];
-renderMembers();
+function setStatus(message){
+ status.textContent=message;
 }
 
 function connectionState(memberId){
-return myConnections.find(r=>
-(r.sender_id===myId&&r.receiver_id===memberId)||
-(r.sender_id===memberId&&r.receiver_id===myId)
-);
+ return myConnections.find(r=>
+  (r.sender_id===myId&&r.receiver_id===memberId)||
+  (r.sender_id===memberId&&r.receiver_id===myId)
+ );
+}
+
+function makeEmpty(message){
+ const div=document.createElement("div");
+ div.className="empty";
+ div.textContent=message;
+ container.appendChild(div);
+}
+
+async function loadMembers(){
+ setStatus("Loading your TRIBE community...");
+
+ try{
+  const {data:{session},error:authError}=
+   await client.auth.getSession();
+
+  if(authError)throw authError;
+
+  if(!session){
+   setStatus("Please sign in to discover TRIBE members.");
+   return;
+  }
+
+  myId=session.user.id;
+
+  // Load only the current member's own connection records.
+
+  const {data:requests,error:requestError}=await client
+   .from("connections")
+   .select("id,sender_id,receiver_id,status")
+   .or(`sender_id.eq.${myId},receiver_id.eq.${myId}`);
+
+  if(requestError)throw requestError;
+
+  myConnections=requests||[];
+
+  // Secure discovery RPC instead of direct profile access.
+
+  const {data:people,error:peopleError}=await client.rpc(
+   "discover_members",
+   {p_search:null}
+  );
+
+  if(peopleError)throw peopleError;
+
+  allMembers=(people||[]).map(member=>({
+   ...member,
+   id:member.member_id
+  }));
+
+  renderMembers();
+
+ }catch(error){
+  console.error(error);
+  setStatus("Could not load members: "+error.message);
+ }
 }
 
 async function sendRequest(memberId,button){
-button.disabled=true;
-button.textContent="SENDING...";
+ if(busyIds.has(memberId))return;
 
-const {error}=await client.from("connections").insert({
-sender_id:myId,
-receiver_id:memberId,
-status:"pending"
-});
+ busyIds.add(memberId);
+ button.disabled=true;
+ button.textContent="SENDING...";
 
-if(error){
-button.disabled=false;
-button.textContent="CONNECT";
-status.textContent="Could not send request: "+error.message;
-return;
-}
+ try{
+  const {data,error}=await client.rpc(
+   "send_connection_request",
+   {p_receiver_id:memberId}
+  );
 
-myConnections.push({
-sender_id:myId,
-receiver_id:memberId,
-status:"pending"
-});
+  if(error)throw error;
 
-button.textContent="REQUEST SENT";
-status.textContent="Connection request sent successfully!";
+  myConnections.push({
+   id:data,
+   sender_id:myId,
+   receiver_id:memberId,
+   status:"pending"
+  });
+
+  button.textContent="REQUEST SENT";
+  setStatus("Connection request sent successfully!");
+
+ }catch(error){
+  console.error(error);
+  button.disabled=false;
+  button.textContent="CONNECT";
+  setStatus("Could not send request: "+error.message);
+
+ }finally{
+  busyIds.delete(memberId);
+ }
 }
 
 function renderMembers(){
-const search=document.getElementById("search").value.toLowerCase();
-const activity=document.getElementById("activity").value;
+ const search=document.getElementById("search")
+  .value.trim().toLowerCase();
 
-const filtered=allMembers.filter(member=>{
-const text=(member.full_name||"").toLowerCase()+" "+(member.city||"").toLowerCase();
-return text.includes(search)&&
-(!activity||(member.interests||[]).includes(activity));
+ const activity=document.getElementById("activity").value;
+
+ const filtered=allMembers.filter(member=>{
+  const text=
+   (member.full_name||"").toLowerCase()+" "+
+   (member.city||"").toLowerCase();
+
+  const matchesSearch=text.includes(search);
+
+  const interests=member.interests||[];
+  const matchesActivity=!activity||interests.includes(activity);
+
+  return matchesSearch&&matchesActivity;
+ });
+
+ container.replaceChildren();
+
+ if(!filtered.length){
+  makeEmpty("No matching members found. Try another search or activity.");
+  setStatus("No matching members found.");
+  return;
+ }
+
+ filtered.forEach(member=>{
+  const card=document.createElement("div");
+  card.className="member";
+
+  const name=document.createElement("h2");
+  name.textContent=member.full_name||"TRIBE Member";
+  card.appendChild(name);
+
+  if(member.avatar_url){
+   const photo=document.createElement("img");
+   photo.className="member-photo";
+   photo.src=member.avatar_url;
+   photo.alt="Member profile photo";
+   photo.loading="lazy";
+   card.appendChild(photo);
+  }
+
+  if(member.city){
+   const city=document.createElement("p");
+   city.textContent="📍 "+member.city;
+   card.appendChild(city);
+  }
+
+  if(member.experience_level){
+   const level=document.createElement("p");
+   level.textContent="Experience: "+member.experience_level;
+   card.appendChild(level);
+  }
+
+  if(member.interests&&member.interests.length){
+   const interests=document.createElement("div");
+
+   member.interests.forEach(item=>{
+    const tag=document.createElement("span");
+    tag.className="tag";
+    tag.textContent=item;
+    interests.appendChild(tag);
+   });
+
+   card.appendChild(interests);
+  }
+
+  if(member.bio){
+   const bio=document.createElement("p");
+   bio.textContent=member.bio;
+   card.appendChild(bio);
+  }
+
+  if(member.id!==myId){
+   const button=document.createElement("button");
+   const existing=connectionState(member.id);
+
+   if(!existing){
+    button.textContent="CONNECT";
+    button.onclick=()=>sendRequest(member.id,button);
+
+   }else if(existing.status==="accepted"){
+    button.textContent="✓ CONNECTED";
+    button.disabled=true;
+
+   }else if(existing.status==="pending"&&existing.sender_id===myId){
+    button.textContent="REQUEST SENT";
+    button.disabled=true;
+
+   }else if(existing.status==="pending"){
+    button.textContent="RESPOND IN CONNECTIONS";
+    button.onclick=()=>location.href="connections.html";
+
+   }else{
+    button.textContent="CONNECT";
+    button.onclick=()=>sendRequest(member.id,button);
+   }
+
+   card.appendChild(button);
+  }
+
+  container.appendChild(card);
+ });
+
+ setStatus(filtered.length+" TRIBE member(s) found");
+}
+
+document.getElementById("search")
+ .addEventListener("input",renderMembers);
+
+document.getElementById("activity")
+ .addEventListener("change",renderMembers);
+
+client.auth.onAuthStateChange((event,session)=>{
+ if(event==="SIGNED_OUT"){
+  window.location.href="login.html";
+ }
 });
-
-container.innerHTML="";
-
-if(!filtered.length){
-container.textContent="No members found yet.";
-return;
-}
-
-filtered.forEach(member=>{
-const card=document.createElement("div");
-card.className="member";
-
-const name=document.createElement("h2");
-name.textContent=member.full_name||"TRIBE Member";
-card.appendChild(name);
-
-const city=document.createElement("p");
-city.textContent="📍 "+(member.city||"City not added");
-card.appendChild(city);
-
-const level=document.createElement("p");
-level.textContent="Experience: "+(member.experience_level||"Not specified");
-card.appendChild(level);
-
-const interests=document.createElement("div");
-(member.interests||[]).forEach(item=>{
-const tag=document.createElement("span");
-tag.className="tag";
-tag.textContent=item;
-interests.appendChild(tag);
-});
-card.appendChild(interests);
-
-const bio=document.createElement("p");
-bio.textContent=member.bio||"Adventure enthusiast";
-card.appendChild(bio);
-
-if(member.avatar_url){
-const photo=document.createElement("img");
-photo.src=member.avatar_url;
-photo.alt="Member profile photo";
-photo.style.cssText="width:90px;height:90px;object-fit:cover;border-radius:50%;margin:10px 0";
-card.appendChild(photo);
-}
-
-if(member.id!==myId){
-const button=document.createElement("button");
-const existing=connectionState(member.id);
-
-if(!existing){
-button.textContent="CONNECT";
-button.onclick=()=>sendRequest(member.id,button);
-}else if(existing.status==="accepted"){
-button.textContent="CONNECTED";
-button.disabled=true;
-}else if(existing.status==="pending"&&existing.sender_id===myId){
-button.textContent="REQUEST SENT";
-button.disabled=true;
-}else if(existing.status==="pending"){
-button.textContent="RESPOND IN CONNECTIONS";
-button.onclick=()=>location.href="connections.html";
-}else{
-button.textContent="REQUEST UNAVAILABLE";
-button.disabled=true;
-}
-card.appendChild(button);
-}
-
-container.appendChild(card);
-});
-
-status.textContent=filtered.length+" TRIBE member(s) found";
-}
-
-document.getElementById("search").addEventListener("input",renderMembers);
-document.getElementById("activity").addEventListener("change",renderMembers);
 
 loadMembers();
 </script>
-  <div style="position:sticky;bottom:0;background:#101914;padding:12px;display:flex;justify-content:space-around;border-top:1px solid #344438;z-index:999;">
-  <a href="index.html" style="color:#b7f34a;text-decoration:none;">HOME</a>
-  <a href="profile.html" style="color:#b7f34a;text-decoration:none;">PROFILE</a>
-  <a href="members.html" style="color:#b7f34a;text-decoration:none;">DISCOVER</a>
-  <a href="connections.html" style="color:#b7f34a;text-decoration:none;">CONNECTIONS</a>
-  </div>
+
 </body>
 </html>
