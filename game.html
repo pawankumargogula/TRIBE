@@ -1355,10 +1355,11 @@ async function loadGame(){
     if(gameError) throw gameError;
 
     currentGame = game;
-console.log("USER:", currentUser?.id);
-console.log("CREATOR:", currentGame?.created_by);
-console.log("ORGANISER:", isOrganiser());
-console.log("STATUS:", currentGame?.status);
+$("organiserText").textContent =
+  "USER: " + currentUser.id +
+  " | CREATOR: " + currentGame.created_by +
+  " | ORGANISER: " + isOrganiser() +
+  " | STATUS: " + currentGame.status;
     $("gameName").textContent =
       game.game_name || game.sport || "TRIBE Game";
 
