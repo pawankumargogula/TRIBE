@@ -1,849 +1,1427 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101712">
 <title>TRIBE | Game Centre</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#080d18;color:#f4f7ff;font-family:Arial,sans-serif}
-header{padding:20px;border-bottom:1px solid #26334a}
-.logo{font-size:25px;font-weight:900;letter-spacing:3px}
-.logo span{color:#399bff}
-.tag,.eyebrow{font-size:10px;color:#49aaff;letter-spacing:2px;margin-top:6px}
-main{max-width:850px;margin:auto;padding:22px 16px 50px}
-h1{font-size:28px;margin:12px 0}
-h2{font-size:18px;margin:8px 0 15px}
-p{line-height:1.6}
-.muted{color:#91a1b9;font-size:13px}
-.card{background:#111b2d;border:1px solid #283750;border-radius:17px;padding:18px;margin-top:17px}
-.status{display:inline-block;background:#153d36;color:#4ce6ae;padding:8px 12px;border-radius:20px;font-size:10px;font-weight:bold}
-.meta{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
-.meta div{background:#0b1424;border-radius:10px;padding:12px}
-.meta small{display:block;color:#8394ad;font-size:10px;margin-bottom:7px}
-.meta strong{font-size:13px;overflow-wrap:anywhere}
-.teams,.scores{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:15px}
-.team,.score{background:#0b1424;border:1px solid #283750;border-radius:13px;padding:15px;text-align:center}
-.team strong{display:block;margin-top:10px}
-.score strong{display:block;font-size:42px;margin:10px}
-.score small{color:#8b9bb5}
-button{border:0;border-radius:10px;padding:13px 15px;font-weight:bold;cursor:pointer}
+:root{
+  --bg:#101712;
+  --panel:#18221b;
+  --panel2:#202c23;
+  --line:#304034;
+  --text:#f4f7f2;
+  --muted:#9aa99b;
+  --accent:#c5f36b;
+  --danger:#ff7777;
+  --radius:18px;
+}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,Helvetica,sans-serif;
+}
+button,input,select,textarea{font:inherit}
+button{
+  border:0;
+  border-radius:12px;
+  padding:12px 16px;
+  background:var(--accent);
+  color:#172013;
+  font-weight:700;
+  cursor:pointer;
+}
 button:disabled{opacity:.4;cursor:not-allowed}
-.primary{background:linear-gradient(90deg,#168aff,#465dff);color:white;width:100%;margin-top:12px}
-.secondary{background:#1b2a40;color:white;border:1px solid #354966;width:100%;margin-top:10px}
-.run{background:#182943;color:white;border:1px solid #385273;min-width:55px;font-size:17px}
-.danger{background:#542431;color:#ffd9df}
-.controls{display:flex;flex-wrap:wrap;gap:8px;margin:13px 0}
-input,select{width:100%;background:#0b1424;color:white;border:1px solid #354966;border-radius:9px;padding:12px;margin:6px 0 12px}
-label{font-size:12px;color:#a9b8ce}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.entry{border-bottom:1px solid #26334a;padding:12px 0;font-size:13px}
-.entry small{display:block;color:#8294ae;margin-top:5px}
-#message{font-size:13px;margin-top:12px;overflow-wrap:anywhere}
-.success{color:#48e4a9}.error{color:#ff8181}
-.hidden{display:none}
-footer{text-align:center;color:#667891;font-size:10px;letter-spacing:2px;padding:25px}
-@media(min-width:600px){main{padding-top:30px}.meta{grid-template-columns:repeat(3,1fr)}}
+input,select,textarea{
+  width:100%;
+  padding:12px;
+  border:1px solid var(--line);
+  border-radius:10px;
+  background:#111a14;
+  color:var(--text);
+  margin:6px 0 14px;
+}
+label{
+  display:block;
+  color:var(--muted);
+  font-size:13px;
+}
+h1,h2,h3,p{margin-top:0}
+h1{font-size:25px}
+h2{font-size:19px}
+h3{font-size:15px}
+small,.muted{color:var(--muted)}
+header{
+  padding:20px 16px;
+  border-bottom:1px solid var(--line);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+}
+.brand{
+  color:var(--accent);
+  font-size:22px;
+  font-weight:900;
+  letter-spacing:3px;
+}
+main{
+  width:min(760px,100%);
+  margin:auto;
+  padding:18px 14px 60px;
+}
+.card{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:18px;
+  margin-bottom:16px;
+}
+.hidden{display:none!important}
+.row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+}
+.score-number{
+  font-size:38px;
+  font-weight:800;
+  color:var(--accent);
+}
+.score-summary{
+  background:var(--panel2);
+  border-radius:14px;
+  padding:18px;
+  margin:14px 0;
+}
+.score-summary strong{font-size:32px}
+.secondary{
+  background:var(--panel2);
+  color:var(--text);
+  border:1px solid var(--line);
+}
+.danger{
+  background:#482323;
+  color:#ffdada;
+}
+.player-row,.event-row,.member-result{
+  padding:12px;
+  border-bottom:1px solid var(--line);
+}
+.event-row:last-child,.player-row:last-child{border-bottom:0}
+.status{
+  display:inline-block;
+  padding:5px 9px;
+  border-radius:20px;
+  background:var(--panel2);
+  color:var(--accent);
+  font-size:12px;
+}
+#message,#rosterMessage{
+  margin-top:10px;
+  font-size:13px;
+  color:var(--accent);
+}
+#message.error{color:var(--danger)}
+@media(max-width:480px){
+  main{padding:14px 10px 45px}
+  .card{padding:15px}
+  .grid{gap:8px}
+  header{padding:16px 12px}
+}
 </style>
 </head>
+
 <body>
 <header>
- <div class="logo">TRI<span>BE</span></div>
- <div class="tag">LIVE SPORTS · GAME CENTRE</div>
+  <div class="brand">TRIBE</div>
+  <button class="secondary" id="signOutButton" type="button">
+    Sign out
+  </button>
 </header>
+
 <main>
- <div class="eyebrow">TRIBE / GAME CENTRE</div>
- <h1 id="gameName">Loading game...</h1>
- <p class="muted" id="description">Loading match information...</p>
+  <section class="card">
+    <div class="row">
+      <div>
+        <p class="muted">TRIBE GAME CENTRE</p>
+        <h1 id="gameName">Loading game...</h1>
+      </div>
+      <span class="status" id="gameStatus">Loading</span>
+    </div>
+    <p id="gameDetails" class="muted"></p>
+    <p id="organiserText" class="muted"></p>
+    <div id="message"></div>
+    <div class="row">
+      <button id="joinButton" type="button" class="hidden">
+        Join Game
+      </button>
+      <button id="startButton" type="button" class="hidden">
+        Start Game
+      </button>
+    </div>
+  </section>
+  
+  <section class="card">
+    <h2>Teams</h2>
+    <div class="grid">
+      <div>
+        <label>Team A</label>
+        <input id="genericTeamA" value="TEAM A" maxlength="35">
+      </div>
+      <div>
+        <label>Team B</label>
+        <input id="genericTeamB" value="TEAM B" maxlength="35">
+      </div>
+    </div>
+    <div id="teamList" class="muted"></div>
+  </section>
 
- <section class="card">
-  <span class="status" id="gameStatus">LOADING</span>
-  <div class="meta">
-   <div><small>SPORT</small><strong id="sport">—</strong></div>
-   <div><small>FORMAT</small><strong id="format">—</strong></div>
-   <div><small>PLAYERS PER SIDE</small><strong id="playerCount">—</strong></div>
-   <div><small>GAME TYPE</small><strong id="gameType">—</strong></div>
-   <div><small>VISIBILITY</small><strong id="visibility">—</strong></div>
-   <div><small>VENUE</small><strong id="venue">—</strong></div>
-  </div>
- </section>
+  <section class="card" id="rosterPanel">
+    <h2>Manage Roster</h2>
+    <p class="muted">Add TRIBE members or guest players to your teams.</p>
 
- <section class="card">
-  <div class="eyebrow">THE COMPETITION</div>
-  <h2>Teams</h2>
-  <div class="teams" id="teams">
-   <div class="team">TEAM A</div>
-   <div class="team">TEAM B</div>
-  </div>
- </section>
-<section class="card" id="rosterPanel">
-  <div class="eyebrow">TRIBE TEAM MANAGEMENT</div>
-  <h2>Team Roster</h2>
-  <p class="muted">Manage registered members and guest players for each team.</p>
+    <label for="rosterTeam">Select Team</label>
+    <select id="rosterTeam">
+      <option value="">Select team</option>
+    </select>
 
-  <label>Select team</label>
-  <select id="rosterTeam">
-    <option value="A">TEAM A</option>
-    <option value="B">TEAM B</option>
-  </select>
+    <label for="memberSearch">Find TRIBE Member</label>
+    <input id="memberSearch" placeholder="Search member name" autocomplete="off">
+    <div id="memberResults"></div>
+    <input type="hidden" id="selectedMemberId">
 
-  <label>Player name</label>
-  <input id="rosterPlayerName" type="text" placeholder="Enter player name">
+    <label for="rosterPlayerName">Player Name (for guest players)</label>
+    <input id="rosterPlayerName" placeholder="Guest player name">
 
- <label>Search registered TRIBE member</label>
-<input id="memberSearch" type="text" placeholder="Search by member name">
-<div id="memberResults"></div>
-<input type="hidden" id="selectedMemberId">
- 
-  <label>Jersey number</label>
-  <input id="rosterJersey" type="number" min="0" max="999" placeholder="Optional">
+    <div class="grid">
+      <div>
+        <label for="rosterJersey">Jersey Number</label>
+        <input id="rosterJersey" type="number" min="0" max="999">
+      </div>
+      <div>
+        <label for="rosterOrder">Batting Order</label>
+        <input id="rosterOrder" type="number" min="1" max="99">
+      </div>
+    </div>
 
-  <label>Batting order</label>
-  <input id="rosterOrder" type="number" min="1" placeholder="Optional">
+    <button id="addRosterPlayer" type="button">Add Player</button>
+    <p id="rosterMessage"></p>
+    <div id="rosterList"></div>
+  </section>
 
-  <button class="primary" id="addRosterPlayer">ADD PLAYER</button>
+  <section class="card" id="genericPanel">
+    <h2>Game Scoreboard</h2>
+    <div class="grid">
+      <div class="score-summary">
+        <h3 id="genericTeamALabel">TEAM A</h3>
+        <div class="score-number" id="scoreA">0</div>
+        <button id="addA" type="button">+1 Score</button>
+      </div>
+      <div class="score-summary">
+        <h3 id="genericTeamBLabel">TEAM B</h3>
+        <div class="score-number" id="scoreB">0</div>
+        <button id="addB" type="button">+1 Score</button>
+      </div>
+    </div>
+    <p id="genericInfo" class="muted">
+      Scores will appear here.
+    </p>
+  </section>
+  
+  <section class="card hidden" id="cricketPanel">
+    <h2>LIVE CRICKET SCORECARD</h2>
+    <p id="scoringPermission" class="muted">Checking permissions...</p>
 
-  <p class="muted" id="rosterMessage"></p>
+    <div class="score-summary">
+      <p class="muted">CURRENT BATTING TEAM</p>
+      <h2 id="battingTeam">TEAM A</h2>
+      <div>
+        <strong id="cricketRuns">0</strong> /
+        <strong id="cricketWickets">0</strong>
+      </div>
+      <p>
+        Overs: <strong id="cricketOvers">0.0</strong>
+      </p>
+      <p>
+        Run Rate: <strong id="runRate">0.00</strong>
+      </p>
+      <p id="targetInfo" class="muted"></p>
+      <p id="inningsInfo" class="muted"></p>
+    </div>
 
-  <div id="teamARoster">
-    <h3>TEAM A PLAYERS</h3>
-    <div id="teamAPlayers">No players added yet.</div>
-  </div>
+    <div id="cricketControls" class="hidden">
+      <h3>Record Ball</h3>
 
-  <div id="teamBRoster">
-    <h3>TEAM B PLAYERS</h3>
-    <div id="teamBPlayers">No players added yet.</div>
-  </div>
-</section>
- <section class="card" id="cricketPanel">
-  <div class="eyebrow">TRIBE CRICKET</div>
-  <h2>Live Cricket Scorecard</h2>
-  <p class="muted" id="inningsInfo">Loading cricket settings...</p>
-  <div class="scores">
-   <div class="score">
-    <small id="battingTeam">TEAM A</small>
-    <strong id="cricketRuns">0</strong>
-    <small id="cricketWickets">0 wickets</small>
-   </div>
-   <div class="score">
-    <small>OVERS</small>
-    <strong id="cricketOvers">0.0</strong>
-    <small id="runRate">Run rate: 0.00</small>
-   </div>
-  </div>
-  <p class="muted" id="targetInfo"></p>
+      <label for="batRuns">Runs off the bat</label>
+      <select id="batRuns">
+        <option value="0">0</option>
+        <option value="1">1</option>
+        <option value="2">2</option>
+        <option value="3">3</option>
+        <option value="4">4</option>
+        <option value="6">6</option>
+      </select>
 
-  <div id="cricketControls" class="hidden">
-   <h2>Record delivery</h2>
-   <label>Runs scored by batter</label>
-   <div class="controls" id="runButtons">
-    <button class="run" data-runs="0">0</button>
-    <button class="run" data-runs="1">1</button>
-    <button class="run" data-runs="2">2</button>
-    <button class="run" data-runs="3">3</button>
-    <button class="run" data-runs="4">4</button>
-    <button class="run" data-runs="6">6</button>
-   </div>
+      <label for="extraRuns">Extra runs</label>
+      <select id="extraRuns">
+        <option value="0">0</option>
+        <option value="1">1</option>
+        <option value="2">2</option>
+        <option value="3">3</option>
+        <option value="4">4</option>
+      </select>
 
-   <label>Extra type</label>
-   <select id="extraType">
-    <option value="none">No extra</option>
-    <option value="wide">Wide</option>
-    <option value="no_ball">No-ball</option>
-    <option value="bye">Bye</option>
-    <option value="leg_bye">Leg-bye</option>
-   </select>
+      <label for="extraType">Extra type</label>
+      <select id="extraType">
+        <option value="none">None</option>
+        <option value="wide">Wide</option>
+        <option value="no_ball">No Ball</option>
+        <option value="bye">Bye</option>
+        <option value="leg_bye">Leg Bye</option>
+      </select>
 
-   <label>Extra runs (for wides, no-balls, byes and leg-byes)</label>
-   <input id="extraRuns" type="number" min="0" max="10" value="0">
+      <label for="wicketType">Wicket</label>
+      <select id="wicketType">
+        <option value="none">No wicket</option>
+        <option value="bowled">Bowled</option>
+        <option value="caught">Caught</option>
+        <option value="lbw">LBW</option>
+        <option value="run_out">Run Out</option>
+        <option value="stumped">Stumped</option>
+        <option value="hit_wicket">Hit Wicket</option>
+      </select>
 
-   <label>Wicket</label>
-   <select id="wicketType">
-    <option value="none">No wicket</option>
-    <option value="bowled">Bowled</option>
-    <option value="caught">Caught</option>
-    <option value="lbw">LBW</option>
-    <option value="run_out">Run out</option>
-    <option value="stumped">Stumped</option>
-    <option value="hit_wicket">Hit wicket</option>
-    <option value="other">Other</option>
-   </select>
+      <label for="commentary">Commentary</label>
+      <input id="commentary" type="text"
+        placeholder="Optional delivery commentary">
 
-   <button class="primary" id="recordDelivery">RECORD DELIVERY</button>
-   <button class="secondary" id="nextInnings">START NEXT INNINGS</button>
-  </div>
+      <button id="addDeliveryBtn" type="button">
+        Add Delivery
+      </button>
+    </div>
 
-  <p class="muted" id="scoringPermission"></p>
- </section>
+    <button id="nextInnings" class="secondary hidden" type="button">
+      Start Next Innings
+    </button>
+  </section>
 
- <section class="card" id="genericPanel">
-  <div class="eyebrow">LIVE MATCH CENTRE</div>
-  <h2>Live Scoreboard</h2>
-  <div class="scores">
-   <div class="score">
-    <small id="genericTeamA">TEAM A</small>
-    <strong id="scoreA">0</strong>
-    <button class="primary" id="addA" disabled>+ ADD POINT</button>
-   </div>
-   <div class="score">
-    <small id="genericTeamB">TEAM B</small>
-    <strong id="scoreB">0</strong>
-    <button class="primary" id="addB" disabled>+ ADD POINT</button>
-   </div>
-  </div>
-  <p class="muted" id="genericInfo"></p>
- </section>
+  <section class="card" id="correctionPanel">
+    <h2>Score Corrections</h2>
+    <p id="correctionPermission" class="muted">
+      Checking correction permissions...
+    </p>
 
- <section class="card">
-  <div class="eyebrow">SCORING HISTORY</div>
-  <h2>Ball-by-ball entries</h2>
-  <div id="deliveryHistory"><p class="muted">No deliveries recorded yet.</p></div>
- </section>
+    <label for="correctionDelivery">Select delivery</label>
+    <select id="correctionDelivery">
+      <option value="">No deliveries available</option>
+    </select>
 
- <section class="card" id="correctionPanel">
-  <div class="eyebrow">SCORER CONTROL</div>
-  <h2>Correction & Undo Centre</h2>
-  <p class="muted">Corrections are recorded as new events. Original scoring entries remain in the audit history.</p>
+    <div class="grid">
+      <div>
+        <label for="correctRuns">Correct bat runs</label>
+        <input id="correctRuns" type="number" min="0" max="6" value="0">
+      </div>
+      <div>
+        <label for="correctExtras">Correct extra runs</label>
+        <input id="correctExtras" type="number" min="0" max="10" value="0">
+      </div>
+    </div>
 
-  <label>Select delivery to correct</label>
-  <select id="correctionDelivery">
-   <option value="">No deliveries available</option>
-  </select>
+    <label for="correctExtraType">Correct extra type</label>
+    <select id="correctExtraType">
+      <option value="none">None</option>
+      <option value="wide">Wide</option>
+      <option value="no_ball">No Ball</option>
+      <option value="bye">Bye</option>
+      <option value="leg_bye">Leg Bye</option>
+    </select>
 
-  <div class="row">
-   <div>
-    <label>Correct batter runs</label>
-    <input id="correctRuns" type="number" min="0" max="6" value="0">
-   </div>
-   <div>
-    <label>Correct extra runs</label>
-    <input id="correctExtras" type="number" min="0" max="10" value="0">
-   </div>
-  </div>
+    <label for="correctWicketType">Correct wicket</label>
+    <select id="correctWicketType">
+      <option value="none">No wicket</option>
+      <option value="bowled">Bowled</option>
+      <option value="caught">Caught</option>
+      <option value="lbw">LBW</option>
+      <option value="run_out">Run Out</option>
+      <option value="stumped">Stumped</option>
+      <option value="hit_wicket">Hit Wicket</option>
+    </select>
 
-  <label>Correct extra type</label>
-  <select id="correctExtraType">
-   <option value="none">No extra</option>
-   <option value="wide">Wide</option>
-   <option value="no_ball">No-ball</option>
-   <option value="bye">Bye</option>
-   <option value="leg_bye">Leg-bye</option>
-  </select>
+    <label for="correctionReason">Reason for correction</label>
+    <input id="correctionReason" placeholder="Explain the correction">
 
-  <label>Correct wicket</label>
-  <select id="correctWicketType">
-   <option value="none">No wicket</option>
-   <option value="bowled">Bowled</option>
-   <option value="caught">Caught</option>
-   <option value="lbw">LBW</option>
-   <option value="run_out">Run out</option>
-   <option value="stumped">Stumped</option>
-   <option value="hit_wicket">Hit wicket</option>
-   <option value="other">Other</option>
-  </select>
+    <div class="grid">
+      <button id="saveCorrection" type="button">Save Correction</button>
+      <button id="undoDelivery" type="button" class="danger">Undo Last Ball</button>
+    </div>
+  </section>
 
-  <label>Reason for correction</label>
-  <input id="correctionReason" placeholder="Example: Wrong runs entered">
+  <section class="card">
+    <h2>Match Timeline</h2>
+    <div id="deliveryHistory">
+      <p class="muted">No match events yet.</p>
+    </div>
+  </section>
 
-  <button class="primary" id="saveCorrection">SAVE CORRECTION</button>
-  <button class="secondary danger" id="undoDelivery">UNDO LAST DELIVERY</button>
-  <div id="correctionPermission" class="muted"></div>
- </section>
-
- <section class="card">
-  <div class="eyebrow">YOUR TRIBE</div>
-  <h2>Participants</h2>
-  <div id="players"><p class="muted">Loading participants...</p></div>
-  <button class="primary" id="joinButton">JOIN THIS GAME</button>
- </section>
-
- <section class="card">
-  <div class="eyebrow">MATCH CONTROL</div>
-  <h2>Game management</h2>
-  <p class="muted" id="organiserText">Checking permissions...</p>
-  <button class="secondary hidden" id="startButton">START GAME</button>
-  <div id="message"></div>
- </section>
+  <section class="card">
+    <h2>Participants</h2>
+    <div id="players">
+      <p class="muted">Loading participants...</p>
+    </div>
+  </section>
+  
 </main>
-<footer>TRIBE · EVERY GAME HAS A STORY</footer>
 
 <script>
-const SUPABASE_URL="https://bndnflgywjptvatodjbo.supabase.co";
-const SUPABASE_KEY="sb_publishable_v4SxMAnRYITuImgcj2ToOQ_pcvd0i6b";
-const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-const gameId=new URLSearchParams(location.search).get("id");
+const SUPABASE_URL = "https://bndnflgywjptvatodjbo.supabase.co";
+const SUPABASE_KEY = "PASTE_YOUR_EXISTING_SUPABASE_PUBLISHABLE_KEY";
 
-let currentUser=null,currentGame=null,settings={};
-let canScore=false,teamNames=["TEAM A","TEAM B"];
-let allEvents=[],effectiveDeliveries=[],currentInnings=1;
-let scoreChannel=null;
+const client = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
 
-const $=id=>document.getElementById(id);
+const gameId = new URLSearchParams(location.search).get("id");
 
- async function searchTribeMembers(){
- const query=$("memberSearch").value.trim();
- const results=$("memberResults");
+let currentUser = null;
+let currentGame = null;
+let settings = {};
+let canScore = false;
+let teamNames = ["TEAM A", "TEAM B"];
+let teamIds = {};
+let allEvents = [];
+let effectiveDeliveries = [];
+let currentInnings = 1;
+let scoreChannel = null;
+let memberSearchTimer = null;
 
- $("selectedMemberId").value="";
- if(query.length<2){
-  results.innerHTML="";
-  return;
- }
+const $ = id => document.getElementById(id);
 
- const {data,error}=await client
-  .from("profiles")
-  .select("id,full_name")
-  .ilike("full_name","%"+query+"%")
-  .limit(10);
+function safe(value){
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[char]);
+}
 
- if(error){
-  results.textContent="Member search unavailable: "+error.message;
-  return;
- }
+function msg(message, type="success"){
+  const el = $("message");
+  if(!el) return;
+  el.textContent = message;
+  el.className = type === "error" ? "error" : "";
+}
 
- if(!data?.length){
-  results.textContent="No members found.";
-  return;
- }
+function isCricket(){
+  return String(currentGame?.sport || "").toLowerCase() === "cricket";
+}
 
- results.innerHTML=data.map(member=>`
-  <button type="button" class="secondary member-result"
-   data-member-id="${safe(member.id)}"
-   data-member-name="${safe(member.full_name)}">
-   ${safe(member.full_name)}
-  </button>
- `).join("");
- }
- 
- async function addRosterPlayer(){
- if(!currentUser||currentGame?.created_by!==currentUser.id){
-  $("rosterMessage").textContent="Only the organiser can manage the roster.";
-  return;
- }
+function isOrganiser(){
+  return !!currentUser && currentGame?.created_by === currentUser.id;
+}
 
- const team=$("rosterTeam").value;
- const teamId=window.tribeTeamIds?.[team];
- const memberId=$("selectedMemberId").value;
- const name=$("rosterPlayerName").value.trim();
- const jersey=$("rosterJersey").value;
- const order=$("rosterOrder").value;
+function canManageRoster(){
+  return isOrganiser();
+}
 
- const displayName=memberId
-  ? $("rosterPlayerName").value.trim()
-  : name;
+function gameIsLive(){
+  return currentGame?.status === "live";
+}
 
- if(!teamId||!displayName){
-  $("rosterMessage").textContent="Select a team and enter a player name.";
-  return;
- }
+function setRosterPermissions(){
+  const allowed = canManageRoster();
+  [
+    "rosterTeam","rosterPlayerName","memberSearch",
+    "rosterJersey","rosterOrder","addRosterPlayer"
+  ].forEach(id => {
+    if($(id)) $(id).disabled = !allowed;
+  });
+}
 
- const {error}=await client.from("sport_game_roster").insert({
-  game_id:gameId,
-  team_id:teamId,
-  player_user_id:memberId||null,
-  display_name:displayName,
-  is_guest:!memberId,
-  jersey_number:jersey===""?null:Number(jersey),
-  batting_order:order===""?null:Number(order),
-  created_by:currentUser.id
- });
+async function searchTribeMembers(){
+  const query = $("memberSearch").value.trim();
+  $("selectedMemberId").value = "";
+  $("memberResults").innerHTML = "";
 
- if(error){
-  $("rosterMessage").textContent=error.message;
-  return;
- }
+  if(query.length < 2) return;
 
- $("rosterPlayerName").value="";
- $("selectedMemberId").value="";
- $("memberSearch").value="";
- $("memberResults").innerHTML="";
- $("rosterJersey").value="";
- $("rosterOrder").value="";
- $("rosterMessage").textContent="Player added successfully.";
- await loadRoster();
- }
- 
-async function loadGame(){
- if(!gameId){$("gameName").textContent="Game ID missing";return;}
- try{
-  const {data:{session}}=await client.auth.getSession();
-  currentUser=session?.user||null;
+  const {data,error} = await client.rpc(
+    "discover_members",
+    {p_search:query}
+  );
 
-  const {data:g,error}=await client.from("sport_games")
-   .select("*").eq("id",gameId).single();
-  if(error)throw error;
-  currentGame=g;
-
-  $("gameName").textContent=g.game_name;
-  $("description").textContent=g.description||"Welcome to your TRIBE game.";
-  $("gameStatus").textContent=g.status.toUpperCase();
-  $("sport").textContent=g.sport;
-  $("format").textContent=g.format||"Custom";
-  $("playerCount").textContent=g.player_count;
-  $("gameType").textContent=g.game_type;
-  $("visibility").textContent=g.visibility;
-  $("venue").textContent=g.venue||"Not specified";
-
-  const organiser=currentUser?.id===g.created_by;
-  $("organiserText").textContent=organiser?"You are the organiser.":"Organiser controls are restricted.";
-  if(organiser&&g.status==="upcoming")$("startButton").classList.remove("hidden");
-
-  await loadTeams();
-  await loadPlayers();
-  await loadSettings();
-  await loadEvents();
-  await checkPermissions();
-  renderAll();
-
-  if(!currentUser)$("joinButton").textContent="LOGIN TO JOIN";
-  else if(organiser)$("joinButton").classList.add("hidden");
-
-  if(isCricket()){
-   $("cricketPanel").classList.remove("hidden");
-   $("genericPanel").classList.add("hidden");
-  }else{
-   $("cricketPanel").classList.add("hidden");
-   $("genericPanel").classList.remove("hidden");
+  if(error){
+    $("memberResults").textContent = error.message;
+    return;
   }
-  subscribe();
- }catch(e){
-  $("gameName").textContent="Unable to load game";
-  msg(e.message,"error");
- }
+
+  if(!data?.length){
+    $("memberResults").textContent = "No members found.";
+    return;
+  }
+
+  data.forEach(member => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "secondary";
+    button.style.display = "block";
+    button.style.width = "100%";
+    button.style.margin = "5px 0";
+    button.textContent = member.full_name || "TRIBE Member";
+
+    button.addEventListener("click", () => {
+      $("selectedMemberId").value = member.member_id;
+      $("rosterPlayerName").value = member.full_name || "";
+      $("memberResults").textContent =
+        "Selected: " + (member.full_name || "Member");
+    });
+
+    $("memberResults").appendChild(button);
+  });
 }
 
 async function loadTeams(){
- const {data,error}=await client.from("sport_game_teams")
-  .select("id,team_name,team_color,created_at")
-  .eq("game_id",gameId)
-  .order("created_at",{ascending:true});
+  const {data,error} = await client
+    .from("sport_game_teams")
+    .select("id,team_name,team_color")
+    .eq("game_id",gameId)
+    .order("team_name");
 
- if(error)throw error;
+  if(error) throw error;
 
- if(data?.length){
-  const teamA=data[0];
-  const teamB=data[1];
+  teamIds = {};
+  let teams = data || [];
 
-  window.tribeTeamIds={
-   A:teamA?.id,
-   B:teamB?.id
-  };
+  teams.forEach((team,index) => {
+    teamIds[team.team_name] = team.id;
+    if(index < 2) teamNames[index] = team.team_name;
+  });
 
-  teamNames=[
-   teamA?.team_name||"TEAM A",
-   teamB?.team_name||"TEAM B"
-  ];
+  if(teams.length === 0 && isOrganiser()){
+    const names = teamNames;
+    const {data:created,error:createError} = await client
+      .from("sport_game_teams")
+      .insert(names.map(name => ({
+        game_id:gameId,
+        team_name:name
+      })))
+      .select("id,team_name");
 
-  $("teams").innerHTML=data.map((t,i)=>`
-   <div class="team">
-    <div style="height:4px;background:${safe(t.team_color||"#278BFF")}"></div>
-    <small>TEAM ${i+1}</small>
-    <strong>${safe(t.team_name)}</strong>
-   </div>`).join("");
- }
+    if(createError) throw createError;
+teams = created || [];
+    (created || []).forEach((team,index) => {
+      teamIds[team.team_name] = team.id;
+      if(index < 2) teamNames[index] = team.team_name;
+    });
+  }
 
- $("genericTeamA").textContent=teamNames[0];
- $("genericTeamB").textContent=teamNames[1];
+  $("teamList").innerHTML = teams.length
+    ? teams.map(t => `<p>${safe(t.team_name)}</p>`).join("")
+    : "Teams will appear here.";
+
+  const select = $("rosterTeam");
+  select.innerHTML = '<option value="">Select team</option>';
+
+  Object.entries(teamIds).forEach(([name,id]) => {
+    const option = document.createElement("option");
+    option.value = id;
+    option.textContent = name;
+    select.appendChild(option);
+  });
+
+  $("genericTeamA").value = teamNames[0];
+  $("genericTeamB").value = teamNames[1];
+  $("genericTeamALabel").textContent = teamNames[0];
+  $("genericTeamBLabel").textContent = teamNames[1];
 }
+
 async function loadRoster(){
- const {data,error}=await client
-  .from("sport_game_roster")
-  .select("team_id,display_name,jersey_number,batting_order,is_guest")
-  .eq("game_id",gameId)
-  .order("batting_order",{ascending:true});
+  const {data,error} = await client
+    .from("sport_game_roster")
+    .select("id,team_id,player_user_id,display_name,is_guest,jersey_number,batting_order")
+    .eq("game_id",gameId)
+    .order("batting_order",{ascending:true});
 
- if(error)throw error;
+  if(error) throw error;
 
- const teamA=window.tribeTeamIds?.A;
- const teamB=window.tribeTeamIds?.B;
-
- const renderRoster=(teamId)=>{
-  const players=(data||[]).filter(p=>p.team_id===teamId);
-
-  if(!players.length)return "No players added yet.";
-
-  return players.map((p,i)=>`
-   <div class="entry">
-    <strong>${safe(p.display_name)}</strong>
-    <small>
-     ${p.is_guest?"Guest":"TRIBE Member"}
-     ${p.jersey_number!==null?" · Jersey "+p.jersey_number:""}
-     ${p.batting_order!==null?" · Batting order "+p.batting_order:""}
-    </small>
-   </div>
-  `).join("");
- };
-
- $("teamAPlayers").innerHTML=renderRoster(teamA);
- $("teamBPlayers").innerHTML=renderRoster(teamB);
+  const roster = data || [];
+  $("rosterList").innerHTML = roster.length
+    ? roster.map(player => {
+        const teamName = Object.keys(teamIds).find(
+          name => teamIds[name] === player.team_id
+        ) || "Team";
+        return `<div class="player-row">
+          <strong>${safe(player.display_name)}</strong>
+          <span class="muted"> — ${safe(teamName)}</span>
+          <small>${player.jersey_number != null
+            ? " · #" + safe(player.jersey_number) : ""}
+          </small>
+        </div>`;
+      }).join("")
+    : '<p class="muted">No players added yet.</p>';
 }
+
+async function addRosterPlayer(){
+  if(!currentUser || !canManageRoster()){
+    $("rosterMessage").textContent = "Only the organiser can manage the roster.";
+    return;
+  }
+
+  const teamId = $("rosterTeam").value;
+  const memberId = $("selectedMemberId").value || null;
+  const displayName = $("rosterPlayerName").value.trim();
+
+  if(!teamId || !displayName){
+    $("rosterMessage").textContent = "Select a team and enter a player name.";
+    return;
+  }
+
+  const {error} = await client
+    .from("sport_game_roster")
+    .insert({
+      game_id:gameId,
+      team_id:teamId,
+      player_user_id:memberId,
+      display_name:displayName,
+      is_guest:!memberId,
+      jersey_number:$("rosterJersey").value
+        ? Number($("rosterJersey").value) : null,
+      batting_order:$("rosterOrder").value
+        ? Number($("rosterOrder").value) : null,
+      created_by:currentUser.id
+    });
+
+  if(error){
+    $("rosterMessage").textContent = error.message;
+    return;
+  }
+
+  $("rosterMessage").textContent = "Player added successfully.";
+  $("rosterPlayerName").value = "";
+  $("rosterJersey").value = "";
+  $("rosterOrder").value = "";
+  $("selectedMemberId").value = "";
+  $("memberSearch").value = "";
+  $("memberResults").innerHTML = "";
+  await loadRoster();
+}
+
 async function loadPlayers(){
- const {data,error}=await client.from("sport_game_players")
-  .select("user_id,role,invitation_status").eq("game_id",gameId)
-  .eq("invitation_status","accepted");
- if(error)throw error;
- $("players").innerHTML=data?.length?data.map((p,i)=>`
-  <div class="entry">${p.role==="organiser"?"Organiser":p.role==="scorer"?"Official scorer":"Player"} ${i+1}
-  <small>${p.user_id===currentUser?.id?"You":"TRIBE member"}</small></div>`).join("")
-  :'<p class="muted">No participants yet.</p>';
+  const {data,error} = await client
+    .from("sport_game_players")
+    .select("user_id,role,invitation_status")
+    .eq("game_id",gameId)
+    .eq("invitation_status","accepted");
+
+  if(error) throw error;
+
+  $("players").innerHTML = (data || []).length
+    ? data.map(player =>
+        `<div class="player-row">
+          <span>${safe(player.role || "player")}</span>
+          <small>${safe(player.user_id)}</small>
+        </div>`
+      ).join("")
+    : '<p class="muted">No participants yet.</p>';
 }
 
 async function loadSettings(){
- const {data,error}=await client.from("sport_game_settings")
-  .select("settings").eq("game_id",gameId).maybeSingle();
- if(error)throw error;
- settings=data?.settings||{};
- if(isCricket()){
-  $("inningsInfo").textContent=
-   `${settings.overs||10} overs · ${settings.wickets||10} wickets · ${settings.innings||2} innings · ${settings.max_overs_per_bowler||3} overs per bowler`;
- }
+  const {data,error} = await client
+    .from("sport_game_settings")
+    .select("settings")
+    .eq("game_id",gameId)
+    .maybeSingle();
+
+  if(error) throw error;
+  settings = data?.settings || {};
 }
 
 async function checkPermissions(){
- canScore=false;
- if(!currentUser)return;
- if(currentUser.id===currentGame.created_by){canScore=true;}
- else{
-  const {data,error}=await client.from("sport_game_players")
-   .select("role").eq("game_id",gameId)
-   .eq("user_id",currentUser.id).eq("invitation_status","accepted")
-   .maybeSingle();
-  if(error)throw error;
-  canScore=data?.role==="scorer";
- }
- $("scoringPermission").textContent=canScore?
-  "Scoring and correction permissions are enabled for your account.":
-  "View-only access. The organiser or appointed scorer can update scores.";
- $("correctionPermission").textContent=canScore?
-  "You can correct or undo recorded deliveries.":
-  "Corrections are restricted to the organiser and appointed scorer.";
+  canScore = false;
+
+  if(currentUser){
+    if(isOrganiser()){
+      canScore = true;
+    }else{
+      const {data,error} = await client
+        .from("sport_game_players")
+        .select("role")
+        .eq("game_id",gameId)
+        .eq("user_id",currentUser.id)
+        .eq("invitation_status","accepted")
+        .maybeSingle();
+
+      if(error) throw error;
+      canScore = data?.role === "scorer";
+    }
+  }
+
+  $("scoringPermission").textContent = canScore
+    ? "You are authorised to update this scorecard."
+    : "Only the organiser or appointed scorer can update scores.";
+
+  $("correctionPermission").textContent = canScore
+    ? "Score correction permission granted."
+    : "You do not have correction permission.";
 }
 
 async function loadEvents(){
- const {data,error}=await client.from("sport_game_events")
-  .select("id,event_type,period,event_data,created_by,created_at")
-  .eq("game_id",gameId).order("created_at",{ascending:true});
- if(error)throw error;
- allEvents=data||[];
- buildEffectiveDeliveries();
+  const {data,error} = await client
+    .from("sport_game_events")
+    .select("id,event_type,period,event_data,created_by,created_at")
+    .eq("game_id",gameId)
+    .order("created_at",{ascending:true});
+
+  if(error) throw error;
+
+  allEvents = data || [];
+  buildEffectiveDeliveries();
 }
 
 function buildEffectiveDeliveries(){
- const entries=new Map();
- for(const e of allEvents){
-  if(e.event_type==="delivery")entries.set(e.id,{...e,event_data:{...e.event_data}});
-  if(e.event_type==="correction"){
-   const target=e.event_data?.target_event_id;
-   if(entries.has(target)){
-    entries.get(target).event_data={...e.event_data.replacement};
-    entries.get(target).corrected=true;
-   }
-  }
-  if(e.event_type==="void"){
-   const target=e.event_data?.target_event_id;
-   if(entries.has(target))entries.get(target).voided=true;
-  }
- }
- effectiveDeliveries=[...entries.values()].filter(e=>!e.voided);
- const periods=effectiveDeliveries.map(e=>Number(e.period)||1);
- currentInnings=Math.max(1,...periods);
+  const entries = new Map();
+
+  allEvents.forEach(event => {
+    const d = event.event_data || {};
+
+    if(event.event_type === "delivery"){
+      entries.set(event.id,{
+        id:event.id,
+        period:event.period || 1,
+        ...d
+      });
+    }
+
+    if(event.event_type === "correction"){
+      const target = entries.get(d.target_event_id);
+      if(target && d.replacement){
+        Object.assign(target,d.replacement);
+        target.corrected = true;
+      }
+    }
+
+    if(event.event_type === "void_delivery"){
+      const target = entries.get(d.target_event_id);
+      if(target) target.voided = true;
+    }
+  });
+
+  effectiveDeliveries = [...entries.values()]
+    .filter(d => !d.voided);
+
+  const inningsEvents = allEvents
+    .filter(e => e.event_type === "innings_start");
+
+  currentInnings = inningsEvents.length
+    ? Math.max(...inningsEvents.map(e => Number(e.period) || 1))
+    : 1;
+
+  return effectiveDeliveries;
 }
 
 function inningsStats(period){
- const list=effectiveDeliveries.filter(e=>Number(e.period)===period);
- let runs=0,wickets=0,legal=0,balls=0;
- for(const e of list){
-  const d=e.event_data||{};
-  const extra=d.extra_type||"none";
-  const bat=Number(d.bat_runs)||0;
-  const extras=Number(d.extra_runs)||0;
-  const penalty=(extra==="wide"||extra==="no_ball")?1:0;
-  runs+=bat+extras+penalty;
-  if(d.wicket_type&&d.wicket_type!=="none")wickets++;
-  if(d.legal_ball!==false)legal++;
-  balls++;
- }
- return {runs,wickets,legal,balls,list};
+  const list = effectiveDeliveries.filter(
+    d => Number(d.period) === Number(period)
+  );
+
+  let runs = 0;
+  let wickets = 0;
+  let legal = 0;
+
+  list.forEach(d => {
+    const bat = Number(d.bat_runs) || 0;
+    const extra = Number(d.extra_runs) || 0;
+    const type = d.extra_type || "none";
+
+    runs += bat + extra;
+
+    if(type === "wide" || type === "no_ball"){
+      runs += 1;
+    }
+
+    if(d.wicket_type && d.wicket_type !== "none"){
+      wickets++;
+    }
+
+    if(d.legal_ball !== false){
+      legal++;
+    }
+  });
+
+  return {runs,wickets,legal,list};
+}
+
+function formatOvers(balls){
+  return Math.floor(balls / 6) + "." + (balls % 6);
+}
+
+function inningsCompleted(period){
+  const stats = inningsStats(period);
+  const maxOvers = Number(settings.overs || currentGame?.overs || 0);
+  const maxWickets = Number(settings.max_wickets || 10);
+
+  if(maxOvers > 0 && stats.legalBalls >= maxOvers * 6) {
+    return true;
+  }
+
+  if(stats.wickets >= maxWickets) {
+    return true;
+  }
+
+  const target = Number(settings.target || 0);
+
+  if(target > 0 && stats.runs >= target) {
+    return true;
+  }
+
+  return false;
 }
 
 function renderCricket(){
- const maxOvers=Number(settings.overs)||10;
- const maxWickets=Number(settings.wickets)||10;
- const inningsLimit=Number(settings.innings)||2;
- const s=inningsStats(currentInnings);
- const battingIndex=(currentInnings-1)%2;
- $("battingTeam").textContent=teamNames[battingIndex];
- $("cricketRuns").textContent=s.runs;
- $("cricketWickets").textContent=`${s.wickets} / ${maxWickets} wickets`;
- $("cricketOvers").textContent=`${Math.floor(s.legal/6)}.${s.legal%6}`;
- const rr=s.legal?s.runs/(s.legal/6):0;
- $("runRate").textContent="Run rate: "+rr.toFixed(2);
- const completed=s.wickets>=maxWickets||s.legal>=maxOvers*6;
- $("targetInfo").textContent=currentInnings===2&&inningsStats(1).runs?
-  `Target: ${inningsStats(1).runs+1} runs`:"";
- $("nextInnings").classList.toggle("hidden",
-  !completed||currentInnings>=inningsLimit||currentGame.status!=="live");
- $("cricketControls").classList.toggle("hidden",
-  !(canScore&&currentGame.status==="live"&&!completed));
- $("deliveryHistory").innerHTML=s.list.length?
-  s.list.slice().reverse().map((e,i)=>{
-   const d=e.event_data||{};
-   const extra=d.extra_type&&d.extra_type!=="none"?
-    ` · ${d.extra_type.replace("_"," ")} ${d.extra_runs||0}`:"";
-   const wicket=d.wicket_type&&d.wicket_type!=="none"?
-    ` · WICKET (${d.wicket_type.replace("_"," ")})`:"";
-   return `<div class="entry">
-    <strong>${safe(d.bat_runs||0)} runs${safe(extra)}${safe(wicket)}</strong>
-    <small>Innings ${e.period} · ${d.legal_ball===false?"Extra delivery":"Legal delivery"}${e.corrected?" · Corrected":""}</small>
-   </div>`;
-  }).join(""):'<p class="muted">No deliveries recorded yet.</p>';
- updateCorrectionOptions(s.list);
+  const stats = inningsStats(currentInnings);
+  const first = inningsStats(1);
+
+  const battingIndex = (currentInnings - 1) % 2;
+  const battingName = teamNames[battingIndex] || "TEAM A";
+
+  $("battingTeam").textContent = battingName;
+  $("cricketRuns").textContent = stats.runs;
+  $("cricketWickets").textContent = stats.wickets;
+  $("cricketOvers").textContent = formatOvers(stats.legal);
+
+  $("runRate").textContent = stats.legal
+    ? (stats.runs / (stats.legal / 6)).toFixed(2)
+    : "0.00";
+
+  if(currentInnings > 1){
+    const target = first.runs + 1;
+    const remaining = Math.max(0,target - stats.runs);
+
+    $("targetInfo").textContent =
+      "Target: " + target + " | " +
+      remaining + " runs remaining";
+  }else{
+    $("targetInfo").textContent = "First innings";
+  }
+
+  $("inningsInfo").textContent =
+    "Innings " + currentInnings +
+    (inningsCompleted(currentInnings) ? " · Completed" : "");
+
+  const completed = inningsCompleted(currentInnings);
+
+  $("cricketControls").classList.toggle(
+    "hidden",
+    !canScore || !gameIsLive() || completed
+  );
+
+  const maxInnings = Number(settings.max_innings || 2);
+
+  $("nextInnings").classList.toggle(
+    "hidden",
+    !canScore ||
+    !gameIsLive() ||
+    !completed ||
+    currentInnings >= maxInnings
+  );
+
+  updateCorrectionOptions(stats.list);
+  renderDeliveryHistory();
 }
 
 function updateCorrectionOptions(list){
- const select=$("correctionDelivery");
- if(!list.length){select.innerHTML='<option value="">No deliveries available</option>';return;}
- select.innerHTML=list.map((e,i)=>{
-  const d=e.event_data||{};
-  return `<option value="${e.id}">Ball ${i+1} · ${d.bat_runs||0} runs · Innings ${e.period}</option>`;
- }).join("");
- const chosen=list[list.length-1];
- if(chosen){
-  $("correctRuns").value=chosen.event_data.bat_runs||0;
-  $("correctExtras").value=chosen.event_data.extra_runs||0;
-  $("correctExtraType").value=chosen.event_data.extra_type||"none";
-  $("correctWicketType").value=chosen.event_data.wicket_type||"none";
- }
+  const select = $("correctionDelivery");
+  select.innerHTML = "";
+
+  const available = list || [];
+
+  if(!available.length){
+    select.innerHTML =
+      '<option value="">No deliveries available</option>';
+    return;
+  }
+
+  available.forEach((delivery,index) => {
+    const option = document.createElement("option");
+    option.value = delivery.id;
+
+    option.textContent =
+      "Ball " + (index + 1) +
+      " · " + (Number(delivery.bat_runs) || 0) +
+      " runs · " + (delivery.wicket_type || "none");
+
+    select.appendChild(option);
+  });
+
+  const selected = available[available.length - 1];
+  select.value = selected.id;
+
+  $("correctRuns").value = Number(selected.bat_runs) || 0;
+  $("correctExtras").value = Number(selected.extra_runs) || 0;
+  $("correctExtraType").value = selected.extra_type || "none";
+  $("correctWicketType").value = selected.wicket_type || "none";
+}
+
+function renderDeliveryHistory(){
+  const list = [...effectiveDeliveries]
+    .sort((a,b) => Number(b.period) - Number(a.period));
+
+  $("deliveryHistory").innerHTML = list.length
+    ? list.map((d,index) => {
+        const runs =
+          (Number(d.bat_runs) || 0) +
+          (Number(d.extra_runs) || 0) +
+          (d.extra_type === "wide" || d.extra_type === "no_ball" ? 1 : 0);
+
+        return `<div class="event-row">
+          <strong>Innings ${safe(d.period)}</strong>
+          · ${runs} runs
+          · ${safe(d.extra_type || "normal")}
+          ${d.wicket_type && d.wicket_type !== "none"
+            ? " · WICKET: " + safe(d.wicket_type) : ""}
+          ${d.corrected ? " · Corrected" : ""}
+          <div class="muted">${safe(d.commentary || "")}</div>
+        </div>`;
+      }).join("")
+    : '<p class="muted">No deliveries recorded yet.</p>';
 }
 
 function renderGeneric(){
- let a=0,b=0;
- allEvents.forEach(e=>{
-  if(e.event_type==="score"){
-   const n=Number(e.event_data?.points)||0;
-   if(e.event_data?.team==="A")a+=n;
-   if(e.event_data?.team==="B")b+=n;
-  }
- });
- $("scoreA").textContent=a;$("scoreB").textContent=b;
- const enabled=canScore&&currentGame.status==="live";
- $("addA").disabled=!enabled;$("addB").disabled=!enabled;
- $("genericInfo").textContent=enabled?"You can update this live scoreboard.":"Scores are visible to spectators.";
+  const events = allEvents.filter(
+    e => e.event_type === "generic_score"
+  );
+
+  let scoreA = 0;
+  let scoreB = 0;
+
+  events.forEach(event => {
+    const d = event.event_data || {};
+    const points = Number(d.points) || 0;
+
+    if(d.team === "A") scoreA += points;
+    if(d.team === "B") scoreB += points;
+  });
+
+  $("scoreA").textContent = scoreA;
+  $("scoreB").textContent = scoreB;
+
+  $("genericTeamALabel").textContent = teamNames[0];
+  $("genericTeamBLabel").textContent = teamNames[1];
+
+  $("addA").disabled = !canScore || !gameIsLive();
+  $("addB").disabled = !canScore || !gameIsLive();
+
+  $("genericInfo").textContent =
+    events.length + " scoring events recorded.";
 }
 
 function renderAll(){
- $("gameStatus").textContent=currentGame.status.toUpperCase();
- if(isCricket())renderCricket();else renderGeneric();
+  if(!currentGame) return;
+
+  $("gameStatus").textContent =
+    (currentGame.status || "upcoming").toUpperCase();
+
+  $("startButton").classList.toggle(
+    "hidden",
+    !isOrganiser() || gameIsLive()
+  );
+
+  $("joinButton").classList.toggle(
+    "hidden",
+    isOrganiser() || !currentUser || gameIsLive()
+  );
+
+  $("genericPanel").classList.toggle("hidden",isCricket());
+  $("cricketPanel").classList.toggle("hidden",!isCricket());
+
+  if(isCricket()){
+    renderCricket();
+  }else{
+    renderGeneric();
+  }
+
+  $("rosterPanel").classList.toggle(
+    "hidden",
+    !canManageRoster()
+  );
 }
 
 async function addDelivery(){
- if(!canScore||currentGame.status!=="live")return;
- const batRuns=Number($("runButtons").dataset.selected||0);
- const extraType=$("extraType").value;
- const extraRuns=Number($("extraRuns").value)||0;
- const wicketType=$("wicketType").value;
- if(extraRuns<0||extraRuns>10){msg("Enter valid extra runs.","error");return;}
- if(extraType==="wide"||extraType==="no_ball"){
-  if(batRuns>0&&extraType==="wide"){
-   msg("For a wide, enter batter runs as zero.","error");return;
+  if(!currentUser || !canScore || !gameIsLive()){
+    msg("You are not authorised to score.", "error");
+    return;
   }
- }
- const legalBall=extraType!=="wide"&&extraType!=="no_ball";
- const eventData={
-  bat_runs:batRuns,extra_type:extraType,extra_runs:extraRuns,
-  wicket_type:wicketType,legal_ball:legalBall
- };
- const button=$("recordDelivery");button.disabled=true;
- const {error}=await client.from("sport_game_events").insert({
-  game_id:gameId,event_type:"delivery",period:currentInnings,
-  event_data:eventData,created_by:currentUser.id
- });
- button.disabled=false;
- if(error){msg(error.message,"error");return;}
- msg("Delivery recorded successfully.","success");
- $("extraType").value="none";$("extraRuns").value="0";$("wicketType").value="none";
- $("runButtons").dataset.selected="0";
- await loadEvents();renderAll();
+
+  if(inningsCompleted(currentInnings)){
+    msg("This innings is completed.", "error");
+    return;
+  }
+
+  const batRuns = Number($("batRuns").value);
+  const extraRuns = Number($("extraRuns").value);
+  const extraType = $("extraType").value;
+  const wicketType = $("wicketType").value;
+
+  const legalBall =
+    extraType !== "wide" && extraType !== "no_ball";
+
+  const {error} = await client
+    .from("sport_game_events")
+    .insert({
+      game_id:gameId,
+      event_type:"delivery",
+      period:currentInnings,
+      event_data:{
+        bat_runs:batRuns,
+        extra_runs:extraRuns,
+        extra_type:extraType,
+        wicket_type:wicketType,
+        legal_ball:legalBall,
+        commentary:$("commentary").value.trim()
+      },
+      created_by:currentUser.id
+    });
+
+  if(error){
+    msg(error.message,"error");
+    return;
+  }
+
+  $("batRuns").value = "0";
+  $("extraRuns").value = "0";
+  $("extraType").value = "none";
+  $("wicketType").value = "none";
+  $("commentary").value = "";
+
+  await loadEvents();
+  renderAll();
+  msg("Delivery recorded.");
 }
 
 async function saveCorrection(){
- if(!canScore||currentGame.status!=="live")return;
- const target=$("correctionDelivery").value;
- if(!target){msg("Select a delivery to correct.","error");return;}
- const reason=$("correctionReason").value.trim();
- if(!reason){msg("Please enter a reason for the correction.","error");return;}
- const old=effectiveDeliveries.find(e=>e.id===target);
- if(!old){msg("Delivery not found.","error");return;}
+  if(!currentUser || !canScore || !gameIsLive()){
+    msg("You are not authorised to correct scores.","error");
+    return;
+  }
 
- const replacement={
-  ...old.event_data,
-  bat_runs:Number($("correctRuns").value)||0,
-  extra_runs:Number($("correctExtras").value)||0,
-  extra_type:$("correctExtraType").value,
-  wicket_type:$("correctWicketType").value
- };
- replacement.legal_ball=
-  replacement.extra_type!=="wide"&&replacement.extra_type!=="no_ball";
+  const targetId = $("correctionDelivery").value;
+  const reason = $("correctionReason").value.trim();
 
- const {error}=await client.from("sport_game_events").insert({
-  game_id:gameId,
-  event_type:"correction",
-  period:old.period,
-  event_data:{target_event_id:target,replacement,reason},
-  created_by:currentUser.id
- });
- if(error){msg(error.message,"error");return;}
- msg("Correction saved successfully.","success");
- await loadEvents();
- renderAll();
+  if(!targetId || !reason){
+    msg("Select a delivery and enter a correction reason.","error");
+    return;
+  }
+
+  const target = effectiveDeliveries.find(
+    d => d.id === targetId
+  );
+
+  if(!target){
+    msg("Delivery not found.","error");
+    return;
+  }
+
+  const extraType = $("correctExtraType").value;
+
+  const {error} = await client
+    .from("sport_game_events")
+    .insert({
+      game_id:gameId,
+      event_type:"correction",
+      period:target.period,
+      event_data:{
+        target_event_id:targetId,
+        reason:reason,
+        replacement:{
+          bat_runs:Number($("correctRuns").value),
+          extra_runs:Number($("correctExtras").value),
+          extra_type:extraType,
+          wicket_type:$("correctWicketType").value,
+          legal_ball:extraType !== "wide" && extraType !== "no_ball"
+        }
+      },
+      created_by:currentUser.id
+    });
+
+  if(error){
+    msg(error.message,"error");
+    return;
+  }
+
+  $("correctionReason").value = "";
+  await loadEvents();
+  renderAll();
+  msg("Correction saved.");
 }
 
 async function undoLastDelivery(){
- if(!canScore||currentGame.status!=="live")return;
- const last=effectiveDeliveries[effectiveDeliveries.length-1];
- if(!last){msg("No delivery to undo.","error");return;}
- if(!confirm("Undo the last delivery?"))return;
+  if(!currentUser || !canScore || !gameIsLive()){
+    msg("You are not authorised to undo scoring.","error");
+    return;
+  }
 
- const reason=prompt("Reason for undo:");
- if(!reason)return;
+  const list = effectiveDeliveries.filter(
+    d => Number(d.period) === Number(currentInnings)
+  );
 
- const {error}=await client.from("sport_game_events").insert({
-  game_id:gameId,
-  event_type:"void",
-  period:last.period,
-  event_data:{target_event_id:last.id,reason},
-  created_by:currentUser.id
- });
- if(error){msg(error.message,"error");return;}
- msg("Delivery undone.","success");
- await loadEvents();
- renderAll();
+  const last = list[list.length - 1];
+
+  if(!last){
+    msg("No delivery available to undo.","error");
+    return;
+  }
+
+  if(!confirm("Undo the last delivery?")){
+    return;
+  }
+
+  const {error} = await client
+    .from("sport_game_events")
+    .insert({
+      game_id:gameId,
+      event_type:"void_delivery",
+      period:last.period,
+      event_data:{
+        target_event_id:last.id,
+        reason:"Undo last delivery"
+      },
+      created_by:currentUser.id
+    });
+
+  if(error){
+    msg(error.message,"error");
+    return;
+  }
+
+  await loadEvents();
+  renderAll();
+  msg("Last delivery undone.");
 }
 
 async function startNextInnings(){
- if(!canScore||currentGame.status!=="live")return;
- const next=currentInnings+1;
- if(next>Number(settings.innings||2))return;
+  if(!currentUser || !canScore || !gameIsLive()){
+    msg("You are not authorised to start an innings.","error");
+    return;
+  }
 
- const {error}=await client.from("sport_game_events").insert({
-  game_id:gameId,
-  event_type:"innings_start",
-  period:next,
-  event_data:{innings:next},
-  created_by:currentUser.id
- });
- if(error){msg(error.message,"error");return;}
- currentInnings=next;
- msg("Next innings started.","success");
- await loadEvents();
- currentInnings=next;
- renderAll();
+  if(!inningsCompleted(currentInnings)){
+    msg("Complete the current innings first.","error");
+    return;
+  }
+
+  const maxInnings = Number(settings.max_innings || 2);
+
+  if(currentInnings >= maxInnings){
+    msg("All innings have been completed.","error");
+    return;
+  }
+
+  const next = currentInnings + 1;
+
+  const {error} = await client
+    .from("sport_game_events")
+    .insert({
+      game_id:gameId,
+      event_type:"innings_start",
+      period:next,
+      event_data:{innings:next},
+      created_by:currentUser.id
+    });
+
+  if(error){
+    msg(error.message,"error");
+    return;
+  }
+
+  await loadEvents();
+  renderAll();
+  msg("Innings " + next + " started.");
 }
 
 async function addGenericScore(team){
- if(!canScore||currentGame.status!=="live")return;
- const {error}=await client.from("sport_game_events").insert({
-  game_id:gameId,
-  event_type:"score",
-  period:1,
-  event_data:{team,points:1},
-  created_by:currentUser.id
- });
- if(error){msg(error.message,"error");return;}
- await loadEvents();
- renderAll();
+  if(!currentUser || !canScore || !gameIsLive()){
+    msg("You are not authorised to update scores.","error");
+    return;
+  }
+
+  const {error} = await client
+    .from("sport_game_events")
+    .insert({
+      game_id:gameId,
+      event_type:"generic_score",
+      period:1,
+      event_data:{
+        team:team,
+        points:1
+      },
+      created_by:currentUser.id
+    });
+
+  if(error){
+    msg(error.message,"error");
+    return;
+  }
+
+  await loadEvents();
+  renderAll();
+}
+
+async function checkAlreadyJoined(){
+  if(!currentUser) return false;
+
+  const {data,error} = await client
+    .from("sport_game_players")
+    .select("id,invitation_status")
+    .eq("game_id",gameId)
+    .eq("user_id",currentUser.id)
+    .maybeSingle();
+
+  if(error) throw error;
+
+  if(data){
+    $("joinButton").classList.add("hidden");
+    return true;
+  }
+
+  return false;
 }
 
 async function joinGame(){
- if(!currentUser){
-  msg("Please log in to join this game.","error");
-  return;
- }
- const {error}=await client.from("sport_game_players").insert({
-  game_id:gameId,
-  user_id:currentUser.id,
-  role:"player",
-  invitation_status:"accepted"
- });
- if(error){
-  msg(error.code==="23505"?"You have already joined this game.":error.message,"error");
-  return;
- }
- msg("You joined this game.","success");
- await loadPlayers();
+  if(!currentUser){
+    msg("Please log in first.","error");
+    return;
+  }
+
+  const alreadyJoined = await checkAlreadyJoined();
+
+  if(alreadyJoined){
+    msg("You already have a game invitation.");
+    return;
+  }
+
+  const {error} = await client
+    .from("sport_game_players")
+    .insert({
+      game_id:gameId,
+      user_id:currentUser.id,
+      role:"player",
+      invitation_status:"accepted"
+    });
+
+  if(error){
+    msg(error.message,"error");
+    return;
+  }
+
+  await loadPlayers();
+  await checkPermissions();
+  renderAll();
+  msg("You joined the game.");
 }
 
 async function startGame(){
- if(!currentUser||currentUser.id!==currentGame.created_by)return;
- const {error}=await client.from("sport_games")
-  .update({status:"live"}).eq("id",gameId);
- if(error){msg(error.message,"error");return;}
- currentGame.status="live";
- $("gameStatus").textContent="LIVE";
- $("startButton").classList.add("hidden");
- msg("Game started successfully.","success");
- renderAll();
+  if(!currentUser || !isOrganiser()){
+    msg("Only the organiser can start this game.","error");
+    return;
+  }
+
+  if(gameIsLive()){
+    msg("This game is already live.");
+    return;
+  }
+
+  if(!confirm("Start this game now?")) return;
+
+  const {error} = await client
+    .from("sport_games")
+    .update({status:"live"})
+    .eq("id",gameId)
+    .eq("created_by",currentUser.id);
+
+  if(error){
+    msg(error.message,"error");
+    return;
+  }
+
+  currentGame.status = "live";
+
+  if(isCricket() && !allEvents.some(
+    e => e.event_type === "innings_start"
+  )){
+    const {error:eventError} = await client
+      .from("sport_game_events")
+      .insert({
+        game_id:gameId,
+        event_type:"innings_start",
+        period:1,
+        event_data:{innings:1},
+        created_by:currentUser.id
+      });
+
+    if(eventError){
+      msg("Game started, but innings setup failed: " + eventError.message,"error");
+      await loadEvents();
+      renderAll();
+      return;
+    }
+
+    await loadEvents();
+  }
+
+  renderAll();
+  msg("Game is now live.");
 }
 
 function subscribe(){
- if(scoreChannel)return;
- scoreChannel=client.channel("game-"+gameId)
-  .on("postgres_changes",{
-   event:"*",
-   schema:"public",
-   table:"sport_game_events",
-   filter:"game_id=eq."+gameId
-  },async()=>{
-   await loadEvents();
-   renderAll();
-  })
-  .on("postgres_changes",{
-   event:"UPDATE",
-   schema:"public",
-   table:"sport_games",
-   filter:"id=eq."+gameId
-  },async()=>{
-   const {data}=await client.from("sport_games")
-    .select("*").eq("id",gameId).single();
-   if(data){
-    currentGame=data;
-    renderAll();
-   }
-  })
-  .subscribe();
+  if(!gameId) return;
+
+  if(scoreChannel){
+    client.removeChannel(scoreChannel);
+  }
+
+  scoreChannel = client
+    .channel("tribe-game-" + gameId)
+    .on(
+      "postgres_changes",
+      {
+        event:"*",
+        schema:"public",
+        table:"sport_game_events",
+        filter:"game_id=eq." + gameId
+      },
+      async () => {
+        await loadEvents();
+        renderAll();
+      }
+    )
+    .on(
+      "postgres_changes",
+      {
+        event:"UPDATE",
+        schema:"public",
+        table:"sport_games",
+        filter:"id=eq." + gameId
+      },
+      payload => {
+        if(payload.new){
+          currentGame = payload.new;
+          renderAll();
+        }
+      }
+    )
+    .subscribe();
 }
 
-$("runButtons").addEventListener("click",e=>{
- const button=e.target.closest("[data-runs]");
- if(!button)return;
- $("runButtons").dataset.selected=button.dataset.runs;
- document.querySelectorAll("#runButtons button")
-  .forEach(b=>b.style.borderColor=
-   b===button?"#49aaff":"#385273");
+async function loadGame(){
+  try{
+    if(!gameId){
+      msg("Game ID is missing from the URL.","error");
+      return;
+    }
+
+    const {data:sessionData,error:sessionError} =
+      await client.auth.getSession();
+
+    if(sessionError) throw sessionError;
+
+    currentUser = sessionData.session?.user || null;
+
+    if(!currentUser){
+      msg("Please log in to access this game.","error");
+      return;
+    }
+
+    const {data:game,error:gameError} = await client
+      .from("sport_games")
+      .select("*")
+      .eq("id",gameId)
+      .single();
+
+    if(gameError) throw gameError;
+
+    currentGame = game;
+
+    $("gameName").textContent =
+      game.game_name || game.sport || "TRIBE Game";
+
+    $("gameDetails").textContent = [
+      game.sport,
+      game.game_type,
+      game.venue
+    ].filter(Boolean).join(" · ");
+
+    $("organiserText").textContent = isOrganiser()
+      ? "You are the organiser of this game."
+      : "Organised by a TRIBE member.";
+
+    await loadTeams();
+    await loadRoster();
+    await loadPlayers();
+    await loadSettings();
+    await loadEvents();
+    await checkPermissions();
+    await checkAlreadyJoined();
+
+    setRosterPermissions();
+    renderAll();
+    subscribe();
+
+  }catch(error){
+    console.error(error);
+    msg(error.message || "Unable to load game.","error");
+  }
+}
+
+$("memberSearch").addEventListener("input",() => {
+  clearTimeout(memberSearchTimer);
+  memberSearchTimer = setTimeout(searchTribeMembers,300);
 });
+
 $("addRosterPlayer").addEventListener("click",addRosterPlayer);
- $("memberSearch").addEventListener("input",searchTribeMembers);
-
-$("memberResults").addEventListener("click",e=>{
- const button=e.target.closest("[data-member-id]");
- if(!button)return;
-
- $("selectedMemberId").value=button.dataset.memberId;
- $("rosterPlayerName").value=button.dataset.memberName;
- $("memberSearch").value=button.dataset.memberName;
- $("memberResults").innerHTML="";
- $("rosterMessage").textContent="TRIBE member selected.";
-});
-$("recordDelivery").addEventListener("click",addDelivery);
+$("addDeliveryBtn").addEventListener("click",addDelivery);
 $("saveCorrection").addEventListener("click",saveCorrection);
 $("undoDelivery").addEventListener("click",undoLastDelivery);
 $("nextInnings").addEventListener("click",startNextInnings);
-$("addA").addEventListener("click",()=>addGenericScore("A"));
-$("addB").addEventListener("click",()=>addGenericScore("B"));
+$("addA").addEventListener("click",() => addGenericScore("A"));
+$("addB").addEventListener("click",() => addGenericScore("B"));
 $("joinButton").addEventListener("click",joinGame);
 $("startButton").addEventListener("click",startGame);
+
+$("signOutButton").addEventListener("click",async () => {
+  const {error} = await client.auth.signOut();
+  if(error){
+    msg(error.message,"error");
+    return;
+  }
+  location.href = "login.html";
+});
+
+$("correctionDelivery").addEventListener("change",() => {
+  const id = $("correctionDelivery").value;
+  const delivery = effectiveDeliveries.find(d => d.id === id);
+
+  if(!delivery) return;
+
+  $("correctRuns").value = Number(delivery.bat_runs) || 0;
+  $("correctExtras").value = Number(delivery.extra_runs) || 0;
+  $("correctExtraType").value = delivery.extra_type || "none";
+  $("correctWicketType").value = delivery.wicket_type || "none";
+});
 
 loadGame();
 </script>
